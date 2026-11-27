@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mépora — prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F2FB;--card:#fff;--ink:#1E1233;--mute:#6F6286;--acc:#E8336D;--ok:#0E9F77;--line:#E3D9EE;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150C26;--card:#241638;--ink:#F6EEFF;--mute:#A99BC4;--acc:#FF5C8A;--ok:#3DDBA8;--line:#38284F;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#150C26;--card:#241638;--ink:#F6EEFF;--mute:#A99BC4;--acc:#FF5C8A;--ok:#3DDBA8;--line:#38284F;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.app{max-width:440px;height:100%;margin:0 auto;display:flex;flex-direction:column}
+header{padding:14px 20px 8px;display:flex;align-items:baseline;justify-content:space-between}
+.logo{font-size:30px;font-weight:800;letter-spacing:-.03em;color:var(--acc)}
+.slogan{font-size:11px;letter-spacing:.14em;color:var(--mute);font-weight:600}
+main{flex:1;min-height:0;padding:6px 16px 10px;display:flex;flex-direction:column}
+.stack{position:relative;flex:1;min-height:0}
+.card{position:absolute;inset:0;border-radius:26px;overflow:hidden;touch-action:none;user-select:none;cursor:grab;color:#fff}
+.card.back{transform:scale(.95) translateY(10px);filter:brightness(.8)}
+.card .big{position:absolute;top:8%;left:0;right:0;text-align:center;font-size:190px;font-weight:800;opacity:.22;line-height:1}
+.card .info{position:absolute;left:0;right:0;bottom:0;padding:70px 20px 20px;background:linear-gradient(transparent,rgba(20,8,40,.82))}
+.card h2{margin:0;font-size:30px;letter-spacing:-.02em}
+.card h2 span{font-weight:400}
+.card p{margin:4px 0 10px;font-size:15px;line-height:1.4}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tags i{font-style:normal;font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.2)}
+.stamp{position:absolute;top:28px;font-size:26px;font-weight:800;padding:2px 12px;border:3px solid;border-radius:10px;opacity:0;transform:rotate(-12deg)}
+.stamp.y{left:20px;color:#7CFFD4;border-color:#7CFFD4}
+.stamp.n{right:20px;color:#FFB3C8;border-color:#FFB3C8;transform:rotate(12deg)}
+.acts{display:flex;justify-content:center;gap:28px;padding:14px 0 4px}
+.rb{width:64px;height:64px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:26px;cursor:pointer;color:var(--mute)}
+.rb.l{color:#fff;background:var(--acc);border-color:var(--acc)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4;margin:0 0 12px}
+.note b{color:var(--ok)}
+.scroll{overflow-y:auto;flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mini{border-radius:20px;overflow:hidden;color:#fff;position:relative;aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:flex-end}
+.mini .big{position:absolute;top:6%;left:0;right:0;text-align:center;font-size:96px;font-weight:800;opacity:.22;line-height:1}
+.mini .in{position:relative;padding:40px 10px 10px;background:linear-gradient(transparent,rgba(20,8,40,.85))}
+.mini strong{display:block;font-size:17px}
+.mini small{font-size:12px;opacity:.9}
+.mini .r{display:flex;gap:8px;margin-top:8px}
+.mini button{flex:1;height:34px;border-radius:99px;border:0;font-size:16px;cursor:pointer;background:rgba(255,255,255,.22);color:#fff}
+.mini button.l{background:var(--acc)}
+.row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:10px}
+.dot{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:22px;flex:none}
+.row small{color:var(--mute);display:block;font-size:13px}
+.empty{margin:auto;text-align:center;color:var(--mute);line-height:1.5;padding:0 24px}
+.empty button{margin-top:14px}
+.btn{border:0;border-radius:99px;padding:12px 22px;font:inherit;font-weight:600;background:var(--acc);color:#fff;cursor:pointer}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+nav button{flex:1;padding:14px 0 16px;border:0;background:none;font:inherit;font-weight:600;font-size:15px;color:var(--mute);cursor:pointer;position:relative}
+nav button.on{color:var(--acc)}
+nav em{font-style:normal;background:var(--acc);color:#fff;border-radius:99px;font-size:11px;padding:1px 6px;margin-left:5px}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:5;max-width:90%;text-align:center}
+.ov{position:fixed;inset:0;background:rgba(21,12,38,.92);display:grid;place-items:center;text-align:center;color:#fff;z-index:9;padding:24px}
+.ov h1{font-size:44px;margin:18px 0 6px;letter-spacing:-.03em}
+.pair{display:flex;justify-content:center}
+.pair .dot{width:92px;height:92px;font-size:38px;border:4px solid #fff}
+.pair .dot+.dot{margin-left:-18px}
+.sp{position:fixed;inset:0;z-index:20;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(160deg,#E8336D,#4B1D7A);animation:out .6s ease 2.3s forwards}
+.sp i{display:block;font-style:normal;font-size:44px;animation:beat .9s ease-in-out .4s 2}
+.sp b{display:block;font-size:68px;letter-spacing:-.04em;animation:logo 1s cubic-bezier(.2,.9,.3,1.2) both}
+.sp span{display:block;margin-top:10px;font-size:13px;letter-spacing:.3em;animation:fi .8s ease .9s both}
+@keyframes logo{from{opacity:0;transform:scale(.6);filter:blur(12px)}}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}}
+@keyframes out{to{opacity:0;transform:scale(1.08);visibility:hidden}}
+@keyframes beat{50%{transform:scale(1.35)}}
+@keyframes pop{from{opacity:0;transform:scale(.88) translateY(12px)}}
+@keyframes rise{from{transform:scale(.95) translateY(10px);filter:brightness(.8)}}
+@keyframes slide{from{opacity:0;transform:translateX(18px)}}
+@keyframes float{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+@keyframes bounce{40%{transform:translateY(-4px)}}
+@keyframes fromL{from{transform:translateX(-120px);opacity:0}}
+@keyframes fromR{from{transform:translateX(120px);opacity:0}}
+.in{animation:slide .35s ease}
+.rise{animation:rise .35s ease}
+.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.2) both}
+.rb,.btn{transition:transform .15s}
+.rb:active,.btn:active,.mini button:active{transform:scale(.92)}
+.ov{overflow:hidden;animation:fi .3s ease}
+.mc{position:relative;z-index:1}
+.ov h1{animation:logo .7s .35s both}
+.ov p,.ov .btn,.ghost{animation:fi .5s ease .7s both}
+.ov s{position:absolute;bottom:-40px;color:var(--acc);font-size:24px;text-decoration:none;animation:float 3s ease-in infinite}
+.pair .dot:first-child{animation:fromL .7s cubic-bezier(.2,.9,.3,1.2) both}
+.pair .dot+.dot{animation:fromR .7s cubic-bezier(.2,.9,.3,1.2) both}
+.ghost{margin-top:10px;background:none;border:0;color:#fff;font:inherit;padding:10px;cursor:pointer}
+.row{cursor:pointer}
+.pv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ud{width:10px;height:10px;border-radius:50%;background:var(--acc);flex:none}
+.chat{display:flex;flex-direction:column;flex:1;min-height:0}
+.ch{display:flex;align-items:center;gap:10px;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.bk{border:0;background:none;font-size:34px;line-height:1;color:var(--acc);cursor:pointer;padding:0 6px}
+.dot.sm{width:38px;height:38px;font-size:16px}
+.ms{flex:1;overflow-y:auto;padding:12px 0;display:flex;flex-direction:column;gap:8px}
+.b{max-width:78%;padding:9px 14px;border-radius:18px;font-size:15px;line-height:1.35;overflow-wrap:anywhere;animation:pop .3s cubic-bezier(.2,.9,.3,1.2) both}
+.b.me{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:6px}
+.b.them{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.typ{display:flex;gap:4px;padding:13px 14px}
+.typ i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:bounce 1s infinite}
+.typ i:nth-child(2){animation-delay:.15s}
+.typ i:nth-child(3){animation-delay:.3s}
+.bar{display:flex;gap:8px;padding-top:8px}
+.bar input{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:0 16px;font:inherit;font-size:16px;height:46px}
+.room,.rb2{border-radius:20px;color:#fff;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.room strong,.rb2 strong{font-size:19px;display:block}
+.room small,.rb2 small{display:block;font-size:13px;opacity:.92;margin-top:3px;line-height:1.35}
+.rb2 b{font-variant-numeric:tabular-nums}
+.room .btn{background:#fff;color:#1E1233;flex:none}
+.scroll>.empty{margin-top:30px}
+header{align-items:center}
+.au{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.au[hidden]{display:none}
+.aw{max-width:440px;margin:0 auto;padding:24px 22px 40px;display:flex;flex-direction:column;gap:14px}
+.aw .logo{font-size:56px;text-align:center;margin-top:6vh}
+.aw .slogan{text-align:center}
+.aw h2{margin:0;font-size:26px;letter-spacing:-.02em}
+.lead{text-align:center;color:var(--mute);margin:6px 0 16px}
+.sb{height:52px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.wide{width:100%;height:52px}
+.fine{font-size:12.5px;color:var(--mute);text-align:center;line-height:1.4;margin:0}
+.aw label,.lb{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.aw input:not([type=file]){height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:inherit;font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{padding:10px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ph{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ph button{aspect-ratio:3/4;border-radius:14px;border:1px dashed var(--line);background:var(--card) center/cover;color:var(--mute);font-size:26px;cursor:pointer}
+.err{color:var(--acc);font-weight:600;min-height:1.2em;margin:0;text-align:center}
+.av{width:38px;height:38px;border-radius:50%;border:2px solid var(--acc);background:var(--acc) center/cover;color:#fff;font:inherit;font-weight:800;cursor:pointer;flex:none}
+.av[hidden]{display:none}
+.fl{position:absolute;top:12px;right:12px;z-index:3;height:36px;padding:0 14px;border-radius:99px;border:0;background:rgba(20,8,40,.55);color:#fff;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.sheet{background:var(--card);color:var(--ink);border-radius:24px;padding:22px;width:min(420px,100%);max-height:90vh;text-align:left;display:flex;flex-direction:column;gap:14px}
+.sheet h2{margin:0;font-size:24px}
+.sheet label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.sheet input[type=range]{accent-color:var(--acc);width:100%}
+.sheet p,.sheet .btn{animation:none}
+.sheet .fine{text-align:left}
+.ov.lg{z-index:30}
+.lt{overflow-y:auto;font-size:14px;line-height:1.5}
+.lt h3{font-size:15px;margin:14px 0 4px}
+.lt p{margin:0 0 6px}
+.lk{background:none;border:0;padding:0;font:inherit;color:var(--acc);text-decoration:underline;cursor:pointer}
+.tl{background:none;border:0;color:var(--mute);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+.aw .ck{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:13px;line-height:1.4}
+.aw .ck input[type=checkbox]{width:20px;height:20px;flex:none;margin:0;accent-color:var(--acc)}
+:root{--bg:#E6ECF6;--card:rgba(255,255,255,.5);--ink:#0F1420;--mute:#586277;--acc:#FFC93C;--on:#10131A;--blue:#1F5BFF;--ok:#1F5BFF;--err:#D93B4A;--line:rgba(255,255,255,.75);--g1:rgba(255,255,255,.75);--g2:rgba(255,255,255,.35);--gh:rgba(255,255,255,.95);--gs:0 10px 28px rgba(28,58,120,.16);--orbs:radial-gradient(60% 38% at 8% 0%,rgba(47,107,255,.32),transparent 70%),radial-gradient(55% 34% at 100% 100%,rgba(255,201,60,.38),transparent 70%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1017;--card:rgba(255,255,255,.07);--ink:#F2F5FA;--mute:#98A3B8;--acc:#FFD23F;--blue:#6EA2FF;--ok:#6EA2FF;--err:#FF6B76;--line:rgba(255,255,255,.14);--g1:rgba(255,255,255,.15);--g2:rgba(255,255,255,.04);--gh:rgba(255,255,255,.3);--gs:0 12px 32px rgba(0,0,0,.45);--orbs:radial-gradient(60% 38% at 8% 0%,rgba(47,107,255,.5),transparent 70%),radial-gradient(55% 34% at 100% 100%,rgba(255,201,60,.2),transparent 70%)}}
+:root[data-theme="dark"]{--bg:#0C1017;--card:rgba(255,255,255,.07);--ink:#F2F5FA;--mute:#98A3B8;--acc:#FFD23F;--blue:#6EA2FF;--ok:#6EA2FF;--err:#FF6B76;--line:rgba(255,255,255,.14);--g1:rgba(255,255,255,.15);--g2:rgba(255,255,255,.04);--gh:rgba(255,255,255,.3);--gs:0 12px 32px rgba(0,0,0,.45);--orbs:radial-gradient(60% 38% at 8% 0%,rgba(47,107,255,.5),transparent 70%),radial-gradient(55% 34% at 100% 100%,rgba(255,201,60,.2),transparent 70%)}
+html{background:var(--bg)}
+body,.au{background:var(--orbs),var(--bg)}
+.logo{color:var(--ink)}
+.logo::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-left:3px}
+.note,.row,.sb,.chips button,.rb,.sheet,.bar input,.aw input:not([type=file]),.ph button,.b.them,.toast,.fl,nav,.mini button{background:linear-gradient(135deg,var(--g1),var(--g2));border:1px solid var(--line);box-shadow:inset 0 1px 0 var(--gh),var(--gs);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+.toast{color:var(--ink)}
+.fl{background:rgba(10,14,24,.4);color:#fff;border-color:rgba(255,255,255,.25)}
+.ph button{border-style:dashed;background-size:cover;background-position:center}
+.btn,.rb.l,.chips button.on,.mini button.l,.room .btn{background:linear-gradient(180deg,#FFE27A,var(--acc));color:var(--on);border-color:rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 22px rgba(255,201,60,.35)}
+.b.me{background:linear-gradient(180deg,#5B93FF,#2F6BFF);color:#fff;border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.stamp.y{color:#FFD23F;border-color:#FFD23F}
+.stamp.n{color:#CFE0FF;border-color:#CFE0FF}
+.av{background-color:var(--acc);color:var(--on);border:2px solid rgba(255,255,255,.6)}
+.lk,.note b{color:var(--blue)}
+.err{color:var(--err)}
+.ov{background:rgba(8,12,22,.72);-webkit-backdrop-filter:blur(28px) saturate(160%);backdrop-filter:blur(28px) saturate(160%)}
+nav{display:block;position:relative;margin:0 14px 10px;padding:5px;border-radius:30px}
+#nt{display:flex;position:relative;z-index:1}
+nav button{padding:12px 0 13px;color:var(--mute);background:none}
+nav button.on{color:var(--ink)}
+nav em{background:var(--acc);color:var(--on)}
+.ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);border-radius:24px;background:linear-gradient(180deg,rgba(255,210,63,.4),rgba(255,210,63,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 14px rgba(255,201,60,.25);transition:transform .5s cubic-bezier(.3,1.35,.5,1)}
+.card{box-shadow:0 20px 50px rgba(5,10,30,.35),inset 0 0 0 1px rgba(255,255,255,.14)}
+.card .info,.mini .in{background:rgba(10,14,24,.34);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}
+.card .info{left:12px;right:12px;bottom:12px;padding:14px 16px;border-radius:22px}
+.mini .in{margin:8px;padding:10px;border-radius:16px}
+.tags i{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18)}
+.card .big,.mini .big{opacity:.16}
+.sp{background:radial-gradient(80% 50% at 50% 0%,rgba(47,107,255,.55),transparent 70%),radial-gradient(60% 40% at 50% 100%,rgba(255,201,60,.25),transparent 70%),#0A0D14}
+.sp i{color:#FFD23F}
+button{transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .25s,box-shadow .25s}
+.rb,.btn{transition:transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+button:active,.rb:active,.btn:active,.mini button:active{transform:scale(.92)}
+.row,.room{transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.row:active,.room:active{transform:scale(.97)}
+@keyframes slide{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(6px)}}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(14px);filter:blur(4px)}}
+.in{animation:slide .45s cubic-bezier(.2,.8,.3,1)}
+.bar input:focus,.aw input:focus{outline:2px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
+</style></head>
+<body><div class="app">
+<header><span class="logo">Mépora</span><span class="slogan">MEET • CONNECT • LOVE</span><button class="av" id="av" hidden aria-label="Mon profil"></button></header>
+<main id="m"></main>
+<nav id="nav"><i class="ind" id="ind"></i><div id="nt"></div></nav>
+<div class="au" id="au"></div>
+<div class="sp" id="sp"><div><i>♥</i><b>Mépora</b><span>MEET • CONNECT • LOVE</span></div></div>
+</div>
+<script>
+const P=[
+["Camille",26,"Lyon","Grimpeuse du dimanche, cuisinière du lundi.",["Escalade","Cuisine","Ciné"],330,1],
+["Inès",24,"Paris","Toujours un livre dans le sac et un café à la main.",["Lecture","Café","Théâtre"],265,1],
+["Lucas",28,"Bordeaux","Je cherche quelqu’un pour partager mes playlists.",["Musique","Vélo","Vin"],200,1],
+["Sofia",25,"Marseille","Plongée le matin, apéro sur le Vieux-Port le soir.",["Plongée","Voyage","Danse"],12,0],
+["Hugo",27,"Nantes","Développeur le jour, boulanger amateur la nuit.",["Pain","Jeux vidéo","Rando"],150,0],
+["Léa",23,"Lille","Fan de brocantes et de séries coréennes.",["Séries","Brocante","Yoga"],290,0],
+["Yanis",29,"Toulouse","Prof de sport. Je perds toujours au Uno.",["Foot","Jeux de société","Cuisine"],30,0],
+["Emma",26,"Strasbourg","Photographe, je collectionne les levers de soleil.",["Photo","Montagne","Jazz"],180,0],
+["Théo",30,"Rennes","Barista et musicien. Je promets un bon café.",["Guitare","Café","Surf"],235,0],
+["Jade",24,"Nice","Marathon en préparation, pizza en récompense.",["Course","Pizza","Mer"],340,0],
+["Manon",25,"Lyon","Ici pour un verre et une bonne discussion.",["Cocktails","Rire","Danse"],20,0],
+["Karim",27,"Paris","Fan de nuits blanches et de ramen à 2 h du matin.",["Ramen","Nuit","Cinéma"],210,0],
+["Chloé",28,"Toulouse","Je rêve d’une maison, d’un chien et d’un jardin.",["Jardin","Chiens","Famille"],140,0],
+["Louis",26,"Lille","Pas pressé, mais prêt pour quelque chose de vrai.",["Randonnée","Cuisine","Voyage"],300,0]
+].map((a,i)=>({g:"FFMFMFMFMFFMFM"[i],id:i,n:a[0],a:a[1],c:a[2],b:a[3],t:a[4],h:a[5],l:a[6]}));
+const D=[4,12,8,35,22,60,15,48,9,70,5,18,30,55];
+const S={tab:"d",user:null,pref:"T",flt:{a1:18,a2:45,d:50},deck:[],inc:[],mt:[],chat:null,msgs:{},un:new Set(),last:"",top:-1,room:null,sx:new Set()};
+const $=id=>document.getElementById(id);
+const bg=p=>`background:linear-gradient(160deg,hsl(${205+p.h%45} 62% 46%),hsl(${220+p.h%35} 55% 14%))`;
+const rm=(arr,id)=>{const i=arr.indexOf(id);if(i>-1)arr.splice(i,1)};
+function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
+function like(id){const p=P[id];S.sx.add(id);
+ if(p.l){rm(S.inc,id);match(id)}
+ else{rm(S.deck,id);toast(`${p.n} voit ton like dans sa liste`);
+  setTimeout(()=>{if(Math.random()<.6){toast(`${p.n} t’a liké aussi !`);match(id)}},2600)}
+ render()}
+function pass(id){S.sx.add(id);rm(S.deck,id);rm(S.inc,id);render()}
+function match(id){if(!S.user||S.mt.includes(id))return;S.mt.unshift(id);const p=P[id];
+ const o=document.createElement("div");o.className="ov";
+ o.innerHTML=Array.from({length:14},(_,i)=>`<s style="left:${i*7+3}%;animation-delay:${(i*.17).toFixed(2)}s">♥</s>`).join("")+`<div class="mc"><div class="pair"><div class="dot" style="${me()}">${S.user.ph[0]?"":S.user.n[0]}</div><div class="dot" style="${bg(p)}">${p.n[0]}</div></div><h1>C’est un match !</h1><p>Toi et ${p.n} vous êtes plu mutuellement.</p><button class="btn" id="mg">Envoyer un message</button><br><button class="ghost" id="mc">Continuer</button></div>`;
+ o.querySelector("#mg").onclick=()=>{o.remove();S.tab="m";S.chat=id;S.un.delete(id);render()};
+ o.querySelector("#mc").onclick=()=>o.remove();
+ document.body.appendChild(o);nav();if(S.tab=="m"&&S.chat==null)render();
+ setTimeout(()=>reply(id,"Salut ! On a matché, ça me fait plaisir 😊"),1500)}
+function fling(el,id,r){el.querySelector(r?".y":".n").style.opacity=1;el.style.transition="transform .38s cubic-bezier(.3,.7,.4,1)";el.style.transform=`translateX(${r?600:-600}px) rotate(${r?30:-30}deg)`;setTimeout(()=>r?like(id):pass(id),260)}
+function drag(el,id){let x0=0,dx=0,on=0;const y=el.querySelector(".y"),n=el.querySelector(".n");
+ el.onpointerdown=e=>{on=1;x0=e.clientX;el.setPointerCapture(e.pointerId);el.style.transition="none"};
+ el.onpointermove=e=>{if(!on)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;y.style.opacity=Math.max(0,dx/100);n.style.opacity=Math.max(0,-dx/100)};
+ el.onpointerup=()=>{if(!on)return;on=0;if(Math.abs(dx)>90)fling(el,id,dx>0);else{el.style.transition="transform .45s cubic-bezier(.3,1.5,.5,1)";el.style.transform="";y.style.opacity=n.style.opacity=0}dx=0}}
+function big(p,c){return `<div class="${c}" style="${bg(p)};position:absolute;inset:0"></div>`}
+function nav(){
+ $("nav").style.display=S.chat!=null?"none":"";
+ $("ind").style.transform=`translateX(${"dzlm".indexOf(S.tab)*100}%)`;$("nt").innerHTML=[["d","Découvrir"],["z","Salons"],["l","Likes",S.inc.length],["m","Matchs",S.un.size]].map(t=>`<button class="${S.tab==t[0]?"on":""}" data-t="${t[0]}">${t[1]}${t[2]?`<em>${t[2]}</em>`:""}</button>`).join("");
+ $("nt").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.chat=null;render()})}
+function render(){nav();
+ const m=$("m"),k=S.tab+S.chat,fr=S.last!==k;
+ if(fr){m.classList.remove("in");void m.offsetWidth;m.classList.add("in");S.last=k}
+ if(S.chat!=null)return chat(m);
+ if(S.tab=="d"){
+  if(!S.deck.length){m.innerHTML=`<div class="empty"><b>Tu as vu tout le monde pour aujourd’hui.</b><br>Regarde qui t’a liké, c’est gratuit.<br><button class="btn" id="go">Voir mes likes</button><br><button class="sb" id="fl" style="padding:0 20px">Modifier mes filtres</button></div>`;$("go").onclick=()=>{S.tab="l";render()};$("fl").onclick=flt;return}
+  const ids=S.deck.slice(0,2).reverse();
+  m.innerHTML=`<div class="stack"><button class="fl" id="fl">Filtres</button>${ids.map((id,i)=>{const p=P[id],top=i==ids.length-1;
+   return `<div class="card ${top?(S.top!==id?"rise":""):"back"}" data-id="${id}" style="${bg(p)}"><div class="big">${p.n[0]}</div><div class="stamp y">LIKE</div><div class="stamp n">NON</div><div class="info"><h2>${p.n} <span>${p.a}</span></h2><p>${p.c}${S.user.geo?` · à ${D[p.id]} km`:""} · ${p.b}</p><div class="tags">${p.t.map(x=>`<i>${x}</i>`).join("")}</div></div></div>`}).join("")}</div>
+   <div class="acts"><button class="rb" id="no" aria-label="Passer">✕</button><button class="rb l" id="ye" aria-label="Liker">♥</button></div>`;
+  const top=m.querySelector(".card:last-child"),id=+top.dataset.id;drag(top,id);S.top=id;$("fl").onclick=flt;
+  $("no").onclick=()=>fling(top,id,0);$("ye").onclick=()=>fling(top,id,1);
+ }else if(S.tab=="z"){salons(m,fr)
+ }else if(S.tab=="l"){
+  m.innerHTML=`<p class="note"><b>Gratuit sur Mépora.</b> Tu vois tout de suite qui t’a liké. Like en retour pour créer un match.</p>`+
+  (S.inc.length?`<div class="scroll"><div class="grid">${S.inc.map((id,i)=>{const p=P[id];return `<div class="mini ${fr?"pop":""}" style="${bg(p)};animation-delay:${i*70}ms"><div class="big">${p.n[0]}</div><div class="in"><strong>${p.n}, ${p.a}</strong><small>${p.c}</small><div class="r"><button data-p="${id}" aria-label="Passer">✕</button><button class="l" data-l="${id}" aria-label="Liker">♥</button></div></div></div>`}).join("")}</div></div>`:`<div class="empty">Personne en attente pour l’instant.<br>Like des profils dans Découvrir : ils verront ton like dans leur liste.</div>`);
+  m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>pass(+b.dataset.p));
+  m.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>like(+b.dataset.l));
+ }else{
+  m.innerHTML=S.mt.length?`<div class="scroll">${S.mt.map(id=>{const p=P[id];return `<div class="row ${fr?"pop":""}" data-c="${id}"><div class="dot" style="${bg(p)}">${p.n[0]}</div><div style="flex:1;min-width:0"><b>${p.n}, ${p.a}</b><small class="pv">${(S.msgs[id]||[]).slice(-1).map(x=>(x.me?"Toi : ":"")+x.t)[0]||"Nouveau match, dis bonjour 👋"}</small></div>${S.un.has(id)?'<span class="ud"></span>':""}</div>`}).join("")}</div>`:`<div class="empty"><b>Pas encore de match.</b><br>Like en retour les profils de l’onglet Likes pour en créer un.</div>`;
+  m.querySelectorAll("[data-c]").forEach(r=>r.onclick=()=>{S.chat=+r.dataset.c;S.un.delete(S.chat);render()});
+ }}
+const Z=[["Juste pour ce soir","Un verre, une balade, on verra où ça mène.",340],["Rien de sérieux","On discute, on rigole, sans pression.",30],["Pour la vie","Ici, on cherche quelque chose de vrai.",265],["Café du dimanche","Une rencontre simple, en plein jour.",190]];
+const ZM=[[3,10,11,5],[4,6,11,9],[7,12,13,8],[9,10,13,4]];
+const zbg=h=>`background:linear-gradient(135deg,hsl(${200+h%50} 65% 40%),hsl(${215+h%40} 55% 16%))`;
+let tk;
+const fmt=ms=>{const s=Math.max(0,ms/1000|0),f=n=>String(n).padStart(2,"0");return `${f(s/3600|0)}:${f(s/60%60|0)}:${f(s%60)}`};
+const mini=(id,i,fr)=>{const p=P[id];return `<div class="mini ${fr?"pop":""}" style="${bg(p)};animation-delay:${i*70}ms"><div class="big">${p.n[0]}</div><div class="in"><strong>${p.n}, ${p.a}</strong><small>${p.c}</small><div class="r"><button data-p="${id}" aria-label="Passer">✕</button><button class="l" data-l="${id}" aria-label="Liker">♥</button></div></div></div>`};
+function salons(m,fr){const r=S.room;
+ if(!r){m.innerHTML=`<p class="note"><b>Salons de 24 h.</b> Choisis ton ambiance : ton profil reste visible dans le salon pendant 24 h, puis disparaît.</p><div class="scroll">${Z.map((z,i)=>`<div class="room ${fr?"pop":""}" style="${zbg(z[2])};animation-delay:${i*70}ms"><div><strong>${z[0]}</strong><small>${z[1]}</small></div><button class="btn" data-j="${i}">Rejoindre</button></div>`).join("")}</div>`;
+  m.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const i=+b.dataset.j;S.room={z:i,end:Date.now()+864e5};toast(`Tu es dans « ${Z[i][0]} » pour 24 h`);render()});return}
+ const z=Z[r.z],mem=ZM[r.z].filter(id=>!S.sx.has(id)&&!S.mt.includes(id)&&ok(P[id]));
+ m.innerHTML=`<div class="rb2" style="${zbg(z[2])}"><div><strong>${z[0]}</strong><small>Il te reste <b id="cd">${fmt(r.end-Date.now())}</b></small></div><button class="ghost" id="lv">Quitter</button></div><div class="scroll">${mem.length?`<div class="grid">${mem.map((id,i)=>mini(id,i,fr)).join("")}</div>`:`<div class="empty">Tu as vu tout le monde dans ce salon.<br>De nouvelles personnes arrivent bientôt.</div>`}</div>`;
+ m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>pass(+b.dataset.p));
+ m.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>like(+b.dataset.l));
+ $("lv").onclick=()=>{S.room=null;render()};
+ clearInterval(tk);tk=setInterval(()=>{const e=$("cd");if(!e)return clearInterval(tk);const t=S.room.end-Date.now();if(t<=0){S.room=null;render()}else e.textContent=fmt(t)},1000)}
+const R=["Haha, bonne question !","Dis-m’en plus sur toi 😊","On se fait un café cette semaine ?","J’adore, moi aussi !","Ça me plaît bien, raconte !"];
+const bub=x=>`<div class="b ${x.me?"me":"them"}">${x.t.replace(/</g,"&lt;")}</div>`;
+function say(id,me,t){(S.msgs[id]=S.msgs[id]||[]).push({me,t});
+ if(S.chat===id){const ms=$("ms");ms.querySelector(".empty")?.remove();ms.insertAdjacentHTML("beforeend",bub({me,t}));ms.scrollTop=ms.scrollHeight}
+ else{if(!me){S.un.add(id);toast(P[id].n+" t’a écrit")}nav();if(S.tab=="m"&&S.chat==null)render()}}
+function typ(on){const ms=$("ms");if(!ms)return;ms.querySelector(".typ")?.remove();if(on){ms.insertAdjacentHTML("beforeend",'<div class="b them typ"><i></i><i></i><i></i></div>');ms.scrollTop=ms.scrollHeight}}
+function reply(id,t){setTimeout(()=>typ(1),300);setTimeout(()=>{typ(0);say(id,0,t||R[Math.random()*R.length|0])},1400+Math.random()*900)}
+function chat(m){const id=S.chat,p=P[id];
+ m.innerHTML=`<div class="chat"><div class="ch"><button class="bk" id="bk" aria-label="Retour">‹</button><div class="dot sm" style="${bg(p)}">${p.n[0]}</div><b>${p.n}</b><span style="flex:1"></span><button class="tl" id="rp">Signaler</button><button class="tl" id="bl">Bloquer</button></div><div class="ms" id="ms">${(S.msgs[id]||[]).map(bub).join("")||`<p class="empty">Dis bonjour à ${p.n} !</p>`}</div><div class="bar"><input id="in" placeholder="Écris un message…" autocomplete="off"><button class="btn" id="se">Envoyer</button></div></div>`;
+ const ms=$("ms");ms.scrollTop=ms.scrollHeight;
+ const send=()=>{const v=$("in").value.trim();if(!v)return;$("in").value="";say(id,1,v);reply(id)};
+ $("se").onclick=send;$("in").onkeydown=e=>{if(e.key=="Enter")send()};
+ $("bk").onclick=()=>{S.chat=null;render()};
+ $("rp").onclick=()=>toast("Merci, ton signalement a été transmis à la modération");
+ $("bl").onclick=()=>{rm(S.mt,id);delete S.msgs[id];S.un.delete(id);S.chat=null;toast(`${p.n} est bloqué·e`);render()}}const ok=p=>(S.pref=="T"||p.g==S.pref)&&p.a>=S.flt.a1&&p.a<=S.flt.a2&&(!S.user||!S.user.geo||D[p.id]<=S.flt.d);
+const rb=()=>{const f=p=>ok(p)&&!S.sx.has(p.id)&&!S.mt.includes(p.id);S.deck=P.filter(p=>!p.l&&f(p)).map(p=>p.id);S.inc=P.filter(p=>p.l&&f(p)).map(p=>p.id)};
+const LG={
+cgu:["Conditions d’utilisation",`<h3>1. Objet</h3><p>Mépora est un service gratuit de rencontres entre adultes. Créer un compte vaut acceptation des présentes conditions.</p><h3>2. Accès</h3><p>Réservé aux personnes de 18 ans et plus. Un seul compte par personne, avec des informations exactes et des photos de toi uniquement.</p><h3>3. Règles de conduite</h3><p>Sont interdits : harcèlement, propos haineux ou discriminatoires, contenus sexuels explicites ou violents, usurpation d’identité, arnaques, démarchage commercial, photos de tiers ou de mineurs. Tu peux signaler ou bloquer toute personne depuis une conversation.</p><h3>4. Modération</h3><p>Mépora peut suspendre ou supprimer un compte en cas de manquement, en t’informant des raisons lorsque c’est possible.</p><h3>5. Tes contenus</h3><p>Tu gardes tes droits sur tes photos et textes. Tu accordes à Mépora une licence limitée pour les afficher aux autres membres, tant que ton compte existe.</p><h3>6. Sécurité</h3><p>Ne partage ni argent ni informations sensibles, et donne un premier rendez-vous dans un lieu public. Mépora ne vérifie pas l’identité des membres et ne garantit pas leur comportement.</p><h3>7. Responsabilité</h3><p>Le service est fourni « en l’état ». Mépora n’est pas responsable des échanges ou rencontres entre membres, dans les limites permises par la loi.</p><h3>8. Suppression</h3><p>Tu peux supprimer ton compte à tout moment depuis ton profil.</p><h3>9. Droit applicable</h3><p>Droit français. Médiateur de la consommation : [À COMPLÉTER].</p>`],
+conf:["Politique de confidentialité",`<h3>Responsable du traitement</h3><p>[NOM / RAISON SOCIALE], [ADRESSE]. Contact données personnelles : [E-MAIL].</p><h3>Données collectées</h3><p>Prénom, âge, genre, préférences de rencontre, photos, messages, likes et matchs, e-mail (compte e-mail), position approximative (si tu l’autorises).</p><h3>Données sensibles</h3><p>Tes préférences de rencontre peuvent révéler ton orientation sexuelle. Elles ne sont traitées qu’avec ton consentement explicite (art. 9 RGPD), uniquement pour te proposer des profils, et ne sont jamais vendues. Tu peux retirer ton consentement en supprimant ton compte.</p><h3>Finalités et bases légales</h3><p>Fournir le service (contrat) ; modérer et sécuriser (intérêt légitime) ; personnaliser avec tes préférences et ta localisation (consentement).</p><h3>Photos, galerie et appareil photo</h3><p>Mépora n’accède à ta galerie ou à ton appareil photo que lorsque tu ajoutes une photo, avec ton accord et celui de ton appareil. Aucune autre photo n’est lue.</p><h3>Durée de conservation</h3><p>Tant que ton compte est actif, puis suppression sous 30 jours, sauf obligation légale.</p><h3>Destinataires</h3><p>Les autres membres voient ton profil. Nos prestataires techniques (hébergement) agissent sur instruction. Transferts hors UE : [À PRÉCISER].</p><h3>Tes droits</h3><p>Accès, rectification, effacement, limitation, opposition, portabilité, retrait du consentement : [E-MAIL]. Tu peux aussi saisir la CNIL (cnil.fr).</p>`],
+mentions:["Mentions légales",`<h3>Éditeur</h3><p>Mépora est édité par [NOM / RAISON SOCIALE], [FORME JURIDIQUE], [ADRESSE], SIREN [N°]. Directeur de la publication : [NOM]. Contact : [E-MAIL].</p><h3>Hébergeur</h3><p>[NOM DE L’HÉBERGEUR], [ADRESSE].</p><h3>Propriété intellectuelle</h3><p>La marque, le logo et le site Mépora sont protégés. Toute reproduction sans accord écrit est interdite.</p><h3>Signaler un contenu illicite</h3><p>[E-MAIL DE SIGNALEMENT].</p>`],
+cookies:["Cookies",`<p>Mépora n’utilise aucun cookie publicitaire ni outil de mesure d’audience. Seul un stockage technique strictement nécessaire au fonctionnement peut être utilisé : il ne demande pas de consentement. Si cela change, un bandeau te demandera ton accord avant tout dépôt.</p>`]};
+const lk=a=>a.querySelectorAll("[data-l]").forEach(x=>x.onclick=()=>legal(x.dataset.l));
+function legal(k){const o=document.createElement("div");o.className="ov lg";
+ o.innerHTML=`<div class="sheet"><h2>${LG[k][0]}</h2><div class="lt">${LG[k][1]}</div><p class="fine">Dernière mise à jour : 26 novembre 2026</p><button class="btn wide" id="lc">Fermer</button></div>`;
+ o.querySelector("#lc").onclick=()=>o.remove();document.body.appendChild(o)}
+function flt(){const f=S.flt,o=document.createElement("div");o.className="ov";
+ o.innerHTML=`<div class="sheet"><h2>Filtres</h2><label>Âge minimum : <span><b id="v1">${f.a1}</b> ans</span><input id="r1" type="range" min="18" max="99" value="${f.a1}"></label><label>Âge maximum : <span><b id="v2">${f.a2}</b> ans</span><input id="r2" type="range" min="18" max="99" value="${f.a2}"></label>${S.user.geo?`<label>Distance maximale : <span><b id="v3">${f.d}</b> km</span><input id="r3" type="range" min="1" max="100" value="${f.d}"></label>`:`<p class="fine">Filtre de distance désactivé : tu n’as pas autorisé la localisation.</p>`}<button class="btn wide" id="ap">Appliquer</button></div>`;
+ [1,2,3].forEach(i=>{const r=o.querySelector("#r"+i);if(r)r.oninput=()=>o.querySelector("#v"+i).textContent=r.value});
+ o.onclick=e=>{if(e.target===o)o.remove()};
+ o.querySelector("#ap").onclick=()=>{const g=i=>o.querySelector("#r"+i),a=+g(1).value,b=+g(2).value;S.flt={a1:Math.min(a,b),a2:Math.max(a,b),d:g(3)?+g(3).value:f.d};rb();o.remove();S.top=-1;render()};
+ document.body.appendChild(o)}
+const me=()=>S.user.ph[0]?`background:url("${S.user.ph[0]}") center/cover`:"background:linear-gradient(160deg,#4F8CFF,#1B3FA0)";
+function hdr(){const b=$("av"),u=S.user;b.hidden=!u;if(!u)return;b.style.backgroundImage=u.ph[0]?`url("${u.ph[0]}")`:"";b.textContent=u.ph[0]?"":u.n[0];b.onclick=prof}
+function prof(){const u=S.user,o=document.createElement("div");o.className="ov";
+ o.innerHTML=`<div class="mc"><div class="pair"><div class="dot" style="${me()}">${u.ph[0]?"":u.n[0]}</div></div><h1>${u.n}, ${u.a}</h1><p>${{F:"Femme",M:"Homme",X:"Autre"}[u.g]} · cherche ${{F:"des femmes",M:"des hommes",T:"tout le monde"}[u.p]}</p><button class="btn" id="ok2">Fermer</button><br><button class="ghost" id="out">Se déconnecter</button><br><button class="ghost" id="th">Changer le thème</button><br><button class="ghost" id="del">Supprimer mon compte</button><p class="fine" style="color:#fff;opacity:.8"><button class="lk" style="color:#fff" data-l="mentions">Mentions légales</button> · <button class="lk" style="color:#fff" data-l="cgu">CGU</button> · <button class="lk" style="color:#fff" data-l="conf">Confidentialité</button> · <button class="lk" style="color:#fff" data-l="cookies">Cookies</button></p></div>`;
+ o.querySelector("#ok2").onclick=()=>o.remove();
+ o.querySelector("#out").onclick=()=>{sv("s",null);o.remove();S.user=null;hdr();auth()};
+ lk(o);o.querySelector("#th").onclick=()=>{const r=document.documentElement,n={"":"light",light:"dark",dark:""}[r.dataset.theme||""];if(n)r.dataset.theme=n;else delete r.dataset.theme;toast("Thème : "+(n||"auto"))};const d=o.querySelector("#del");d.onclick=()=>{if(d.dataset.s){const A=ld("a")||{};delete A[u.k];sv("a",A);sv("s",null);o.remove();S.user=null;hdr();auth();toast("Ton compte et tes données ont été supprimés")}else{d.dataset.s=1;d.textContent="Confirmer la suppression définitive"}};
+ document.body.appendChild(o)}
+function start(u){Object.assign(S,{user:u,pref:u.p,mt:[],msgs:{},un:new Set(),sx:new Set(),room:null,chat:null,tab:"d",top:-1,last:""});
+ rb();
+ $("au").hidden=true;hdr();render();toast(`Bienvenue sur Mépora, ${u.n} !`)}
+const ld=k=>{try{return JSON.parse(localStorage.getItem("mepora_"+k))}catch(_){return null}};
+const sv=(k,v)=>{try{v==null?localStorage.removeItem("mepora_"+k):localStorage.setItem("mepora_"+k,JSON.stringify(v));return 1}catch(_){return 0}};
+const hs=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("mepora:"+s)))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const cmp=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const i=new Image();i.onload=()=>{const s=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.75))};i.onerror=()=>r(null);i.src=fr.result};fr.onerror=()=>r(null);fr.readAsDataURL(f)});
+function login(){const a=$("au");a.scrollTop=0;
+ a.innerHTML=`<div class="aw"><div class="ch"><button class="bk" id="ab" aria-label="Retour">‹</button></div><h2>Content de te revoir</h2><label>E-mail<input id="em" type="email" autocomplete="email"></label><label>Mot de passe<input id="pw" type="password" autocomplete="current-password"></label><p class="err" id="er"></p><button class="btn wide" id="go2">Se connecter</button><p class="fine">Dans ce prototype, les comptes sont enregistrés uniquement sur cet appareil.</p></div>`;
+ const er=t=>{$("er").textContent=t};
+ $("ab").onclick=()=>auth();
+ $("go2").onclick=async()=>{const k=$("em").value.trim().toLowerCase(),A=ld("a")||{};
+  if(!A[k]||!A[k].h)return er("Aucun compte avec cet e-mail sur cet appareil.");
+  if(A[k].h!==await hs(k+":"+$("pw").value))return er("Mot de passe incorrect.");
+  sv("s",k);start(A[k].u)}}
+function auth(via){const a=$("au");a.hidden=false;a.scrollTop=0;
+ if(!via){a.innerHTML=`<div class="aw"><div class="logo">Mépora</div><div class="slogan">MEET • CONNECT • LOVE</div><p class="lead">Rencontre quelqu’un, simplement. 100 % gratuit.</p><button class="sb" data-v="Google">Continuer avec Google</button><button class="sb" data-v="Apple">Continuer avec Apple</button><button class="btn wide" data-v="e-mail">Créer un compte avec mon e-mail</button><button class="sb" data-v="login">J’ai déjà un compte</button><p class="fine">Connexion simulée dans ce prototype : les vraies connexions Google et Apple demanderont un serveur.</p><p class="fine"><button class="lk" data-l="mentions">Mentions légales</button> · <button class="lk" data-l="cgu">CGU</button> · <button class="lk" data-l="conf">Confidentialité</button> · <button class="lk" data-l="cookies">Cookies</button></p></div>`;
+  a.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=b.dataset.v,A=ld("a")||{};if(v=="login")return login();if(v!="e-mail"&&A[v]){sv("s",v);start(A[v].u)}else auth(v)});lk(a);return}
+ const em=via=="e-mail",f={g:"",p:"",ph:[]};
+ a.innerHTML=`<div class="aw"><div class="ch"><button class="bk" id="ab" aria-label="Retour">‹</button></div><h2>Crée ton profil</h2>${em?"":`<p class="fine" style="text-align:left">Connecté avec ${via} (simulation).</p>`}${em?`<label>E-mail<input id="em" type="email" autocomplete="email"></label><label>Mot de passe<input id="pw" type="password" autocomplete="new-password"></label>`:""}<label>Prénom<input id="fn" value="${em?"":"Alex"}"></label><label>Âge<input id="ag" type="number" inputmode="numeric" min="18" max="99"></label><div class="lb">Je suis<div class="chips" data-k="g">${[["F","Une femme"],["M","Un homme"],["X","Autre"]].map(c=>`<button data-v="${c[0]}">${c[1]}</button>`).join("")}</div></div><div class="lb">Je veux rencontrer<div class="chips" data-k="p">${[["F","Des femmes"],["M","Des hommes"],["T","Tout le monde"]].map(c=>`<button data-v="${c[0]}">${c[1]}</button>`).join("")}</div></div><div class="lb">Tes photos (1 à 4)<div class="ph" id="ph"></div></div><input id="fi" type="file" accept="image/*" multiple hidden><p class="err" id="er"></p><button class="btn wide" id="go2">Créer mon profil</button><label class="ck"><input type="checkbox" id="c1"><span>J’ai 18 ans ou plus et j’accepte les <button type="button" class="lk" data-l="cgu">conditions d’utilisation</button> et la <button type="button" class="lk" data-l="conf">politique de confidentialité</button>.</span></label><label class="ck"><input type="checkbox" id="c2"><span>Je consens explicitement au traitement de mes préférences de rencontre, qui sont des données sensibles (art. 9 RGPD).</span></label><label class="ck"><input type="checkbox" id="c3"><span>J’autorise Mépora à accéder à ma galerie ou à mon appareil photo uniquement quand j’ajoute une photo, et à l’afficher aux autres membres. Mon téléphone me demandera aussi son accord.</span></label><label class="ck"><input type="checkbox" id="c4"><span>(Facultatif) J’autorise l’utilisation de ma position approximative pour afficher les distances et filtrer par distance.</span></label><p class="fine">Tu peux supprimer ton compte et tes données à tout moment depuis ton profil. <button type="button" class="lk" data-l="mentions">Mentions légales</button> · <button type="button" class="lk" data-l="cookies">Cookies</button></p></div>`;
+ a.querySelectorAll(".chips").forEach(c=>c.querySelectorAll("button").forEach(b=>b.onclick=()=>{c.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");f[c.dataset.k]=b.dataset.v}));
+ const rph=()=>{$("ph").innerHTML=f.ph.map((u,i)=>`<button data-r="${i}" style="background-image:url('${u}')" aria-label="Retirer la photo"></button>`).join("")+(f.ph.length<4?`<button id="ad" aria-label="Ajouter une photo">+</button>`:"");
+  $("ph").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{f.ph.splice(+b.dataset.r,1);rph()});
+  const ad=$("ad");if(ad)ad.onclick=()=>{if(!$("c3").checked)return er("Coche d’abord l’autorisation galerie / appareil photo plus bas.");$("fi").click()}};
+ $("fi").onchange=async e=>{const fs=[...e.target.files].slice(0,4-f.ph.length);e.target.value="";for(const x of fs){const d=await cmp(x);if(d)f.ph.push(d)}rph()};rph();
+ const er=t=>{$("er").textContent=t};
+ $("ab").onclick=()=>auth();lk(a);
+ $("go2").onclick=async()=>{const n=$("fn").value.trim(),ag=+$("ag").value;
+  if(em&&!/^\S+@\S+\.\S+$/.test($("em").value))return er("Entre une adresse e-mail valide.");
+  if(em&&$("pw").value.length<6)return er("Le mot de passe doit faire 6 caractères minimum.");
+  if(!n)return er("Entre ton prénom.");
+  if(!ag)return er("Entre ton âge.");
+  if(ag<18)return er("Mépora est réservé aux personnes de 18 ans et plus.");
+  if(ag>99)return er("Entre un âge valide.");
+  if(!f.g)return er("Choisis qui tu es.");
+  if(!f.p)return er("Choisis qui tu veux rencontrer.");
+  if(!f.ph.length)return er("Ajoute au moins une photo.");
+  if(!$("c1").checked)return er("Accepte les conditions d’utilisation et la politique de confidentialité.");
+  if(!$("c2").checked)return er("Ton consentement sur les préférences de rencontre est nécessaire.");
+  if(!$("c3").checked)return er("Autorise l’accès à tes photos pour continuer.");
+  const k=em?$("em").value.trim().toLowerCase():via,A=ld("a")||{};
+  if(em&&A[k])return er("Un compte existe déjà avec cet e-mail. Connecte-toi.");
+  const u={n,a:ag,g:f.g,p:f.p,ph:f.ph,via,geo:$("c4").checked,k};
+  A[k]={h:em?await hs(k+":"+$("pw").value):"",u};
+  if(sv("a",A))sv("s",k);else{delete A[k];toast("Compte non enregistré sur cet appareil (stockage plein ou bloqué)")}
+  start(u)}}
+document.addEventListener("pointerdown",e=>{if(e.target.closest("button"))try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}});
+{const s=ld("s"),A=ld("a")||{};if(s&&A[s])start(A[s].u);else auth()}
+setTimeout(()=>$("sp").remove(),3000);
+</script></body></html>
