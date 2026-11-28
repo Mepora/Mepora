@@ -210,6 +210,20 @@ button:active,.rb:active,.btn:active,.mini button:active{transform:scale(.92)}
 .chips button.on{animation:cb .4s cubic-bezier(.3,1.7,.5,1)}
 @keyframes cb{0%{transform:scale(.9)}60%{transform:scale(1.08)}}
 .ph button{animation:pop .35s cubic-bezier(.3,1.5,.5,1) both}
+@property --p{syntax:"<percentage>";inherits:false;initial-value:0%}
+.av{position:relative;transition:--p .8s ease,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.av::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(var(--acc) var(--p),rgba(255,255,255,.28) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));pointer-events:none}
+.av::after{content:attr(data-l);position:absolute;right:-7px;bottom:-7px;min-width:20px;height:20px;border-radius:10px;background:var(--blue);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 4px;border:2px solid var(--bg)}
+.xp{position:fixed;right:18px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:60;pointer-events:none;background:var(--acc);color:var(--on);font-weight:800;font-size:14px;padding:7px 13px;border-radius:99px;box-shadow:0 8px 24px rgba(255,201,60,.45);animation:xp 1.6s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes xp{0%{transform:translateY(12px) scale(.6);opacity:0}20%{transform:none;opacity:1}80%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+.lvb{display:flex;flex-direction:column;gap:6px;margin:14px auto;max-width:320px;text-align:left}
+.lvb b{font-size:22px}
+.lvb small{opacity:.85;font-size:13px}
+.bar2{height:10px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar2 i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#FFE27A);border-radius:99px;animation:grow .9s cubic-bezier(.3,1.2,.5,1)}
+@keyframes grow{from{width:0}}
+.big-l{font-size:110px;font-weight:800;line-height:1;color:var(--acc);animation:logo .8s cubic-bezier(.2,.9,.3,1.2) both}
+.ov .mc{max-height:calc(100dvh - 48px);overflow-y:auto}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
 </style></head>
 <body><div class="app">
@@ -242,8 +256,22 @@ const $=id=>document.getElementById(id);
 const bg=p=>`background:linear-gradient(160deg,hsl(${205+p.h%45} 62% 46%),hsl(${220+p.h%35} 55% 14%))`;
 const rm=(arr,id)=>{const i=arr.indexOf(id);if(i>-1)arr.splice(i,1)};
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
+const XP={m:25,t:5,l:100},GIFT="Cadeau mystère";
+const lv=u=>1+Math.floor((u.xp||0)/XP.l);
+const vis=u=>(1+.1*(lv(u)-1)).toFixed(1);
+const persist=()=>{const A=ld("a")||{},u=S.user;if(u&&A[u.k]){A[u.k].u=u;sv("a",A)}};
+function lvb(){const u=S.user,l=lv(u),r=(u.xp||0)%XP.l,n=(Math.floor(l/10)+1)*10,g=(u.gf||[]).length;
+ return `<div class="lvb"><b>Niveau ${l}</b><div class="bar2"><i style="width:${r/XP.l*100}%"></i></div><small>${r} / ${XP.l} pts · niveau suivant dans ${XP.l-r} pts</small><small>Visibilité ×${vis(u)} · prochain cadeau garanti : niveau ${n}</small>${g?`<small>🎁 ${g} cadeau${g>1?"x":""} gagné${g>1?"s":""} (à définir)</small>`:""}</div>`}
+function addXp(n,w,d){const u=S.user;if(!u)return;const a=lv(u);u.xp=(u.xp||0)+n;
+ const e=document.createElement("i");e.className="xp";e.textContent=`+${n} pts · ${w}`;document.body.appendChild(e);setTimeout(()=>e.remove(),1700);
+ hdr();persist();const b=lv(u);if(b>a){if(d)S.q=b;else up(b)}}
+const fq=()=>{if(S.q){const b=S.q;S.q=0;up(b)}};
+function up(l){const u=S.user,g=l%10==0||Math.random()<Math.min(.02*l,.3);if(g){u.gf=u.gf||[];u.gf.push({l,n:GIFT})}
+ const o=document.createElement("div");o.className="ov";
+ o.innerHTML=Array.from({length:14},(_,i)=>`<s style="left:${i*7+3}%;animation-delay:${(i*.15).toFixed(2)}s">★</s>`).join("")+`<div class="mc"><div class="big-l">${l}</div><h1>Niveau ${l} !</h1><p>Ta visibilité passe à ×${vis(u)}.</p>${g?`<p>🎁 Tu as gagné un cadeau : ${GIFT}</p>`:""}<button class="btn" id="up">Super !</button></div>`;
+ o.querySelector("#up").onclick=()=>o.remove();document.body.appendChild(o);persist()}
 function burst(c){const e=document.createElement("i");e.className="hh";e.textContent=c;if(c=="★")e.style.color="var(--blue)";document.body.appendChild(e);setTimeout(()=>e.remove(),900)}
-function like(id){const p=P[id],q=S.sup?.92:.6,sp=S.sup;S.sup=0;burst(sp?"★":"♥");S.sx.add(id);
+function like(id){const p=P[id],q=Math.min(.97,(S.sup?.92:.6)+Math.min(.02*(lv(S.user)-1),.2)),sp=S.sup;S.sup=0;burst(sp?"★":"♥");S.sx.add(id);
  if(p.l){rm(S.inc,id);match(id)}
  else{rm(S.deck,id);toast(sp?`Super Like envoyé à ${p.n} ★`:`${p.n} voit ton like dans sa liste`);
   setTimeout(()=>{if(Math.random()<q){toast(`${p.n} t’a liké aussi !`);match(id)}},2600)}
@@ -252,9 +280,9 @@ function pass(id){S.sx.add(id);rm(S.deck,id);rm(S.inc,id);render()}
 function match(id){if(!S.user||S.mt.includes(id))return;S.mt.unshift(id);const p=P[id];
  const o=document.createElement("div");o.className="ov";
  o.innerHTML=Array.from({length:14},(_,i)=>`<s style="left:${i*7+3}%;animation-delay:${(i*.17).toFixed(2)}s">♥</s>`).join("")+`<div class="mc"><div class="pair"><div class="dot" style="${me()}">${S.user.ph[0]?"":S.user.n[0]}</div><div class="dot" style="${bg(p)}">${p.n[0]}</div></div><h1>C’est un match !</h1><p>Toi et ${p.n} vous êtes plu mutuellement.</p><button class="btn" id="mg">Envoyer un message</button><br><button class="ghost" id="mc">Continuer</button></div>`;
- o.querySelector("#mg").onclick=()=>{o.remove();S.tab="m";S.chat=id;S.un.delete(id);render()};
- o.querySelector("#mc").onclick=()=>o.remove();
- document.body.appendChild(o);nav();if(S.tab=="m"&&S.chat==null)render();
+ o.querySelector("#mg").onclick=()=>{o.remove();S.tab="m";S.chat=id;S.un.delete(id);render();fq()};
+ o.querySelector("#mc").onclick=()=>{o.remove();fq()};
+ document.body.appendChild(o);addXp(XP.m,"Match",1);nav();if(S.tab=="m"&&S.chat==null)render();
  setTimeout(()=>reply(id,"Salut ! On a matché, ça me fait plaisir 😊"),1500)}
 function fling(el,id,r){el.querySelector(r?".y":".n").style.opacity=1;el.style.transition="transform .38s cubic-bezier(.3,.7,.4,1)";el.style.transform=`translateX(${r?600:-600}px) rotate(${r?30:-30}deg)`;setTimeout(()=>r?like(id):pass(id),260)}
 function drag(el,id){let x0=0,dx=0,on=0;const y=el.querySelector(".y"),n=el.querySelector(".n");
@@ -299,14 +327,14 @@ function salons(m,fr){const r=S.room;
  if(!r){m.innerHTML=`<p class="note"><b>Salons de 24 h.</b> Choisis ton ambiance : ton profil reste visible dans le salon pendant 24 h, puis disparaît.</p><div class="scroll">${Z.map((z,i)=>`<div class="room ${fr?"pop":""}" style="${zbg(z[2])};animation-delay:${i*70}ms"><div><strong>${z[0]}</strong><small>${z[1]}</small></div><button class="btn" data-j="${i}">Rejoindre</button></div>`).join("")}</div>`;
   m.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const i=+b.dataset.j;S.room={z:i,end:Date.now()+864e5};toast(`Tu es dans « ${Z[i][0]} » pour 24 h`);render()});return}
  const z=Z[r.z],mem=ZM[r.z].filter(id=>!S.sx.has(id)&&!S.mt.includes(id)&&ok(P[id]));
- m.innerHTML=`<div class="rb2" style="${zbg(z[2])}"><div><strong>${z[0]}</strong><small>Il te reste <b id="cd">${fmt(r.end-Date.now())}</b></small></div><button class="ghost" id="lv">Quitter</button></div><div class="scroll">${mem.length?`<div class="grid">${mem.map((id,i)=>mini(id,i,fr)).join("")}</div>`:`<div class="empty">Tu as vu tout le monde dans ce salon.<br>De nouvelles personnes arrivent bientôt.</div>`}</div>`;
+ m.innerHTML=`<div class="rb2" style="${zbg(z[2])}"><div><strong>${z[0]}</strong><small>Il te reste <b id="cd">${fmt(r.end-Date.now())}</b> · Visibilité ×${vis(S.user)}</small></div><button class="ghost" id="lv">Quitter</button></div><div class="scroll">${mem.length?`<div class="grid">${mem.map((id,i)=>mini(id,i,fr)).join("")}</div>`:`<div class="empty">Tu as vu tout le monde dans ce salon.<br>De nouvelles personnes arrivent bientôt.</div>`}</div>`;
  m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>pass(+b.dataset.p));
  m.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>like(+b.dataset.l));
  $("lv").onclick=()=>{S.room=null;render()};
  clearInterval(tk);tk=setInterval(()=>{const e=$("cd");if(!e)return clearInterval(tk);const t=S.room.end-Date.now();if(t<=0){S.room=null;render()}else e.textContent=fmt(t)},1000)}
 const R=["Haha, bonne question !","Dis-m’en plus sur toi 😊","On se fait un café cette semaine ?","J’adore, moi aussi !","Ça me plaît bien, raconte !"];
 const bub=x=>`<div class="b ${x.me?"me":"them"}">${x.t.replace(/</g,"&lt;")}</div>`;
-function say(id,me,t){(S.msgs[id]=S.msgs[id]||[]).push({me,t});
+function say(id,me,t){if(me&&!(S.msgs[id]||[]).some(x=>x.me))addXp(XP.t,"Premier message");(S.msgs[id]=S.msgs[id]||[]).push({me,t});
  if(S.chat===id){const ms=$("ms");ms.querySelector(".empty")?.remove();ms.insertAdjacentHTML("beforeend",bub({me,t}));ms.scrollTop=ms.scrollHeight}
  else{if(!me){S.un.add(id);toast(P[id].n+" t’a écrit")}nav();if(S.tab=="m"&&S.chat==null)render()}}
 function typ(on){const ms=$("ms");if(!ms)return;ms.querySelector(".typ")?.remove();if(on){ms.insertAdjacentHTML("beforeend",'<div class="b them typ"><i></i><i></i><i></i></div>');ms.scrollTop=ms.scrollHeight}}
@@ -336,9 +364,9 @@ function flt(){const f=S.flt,o=document.createElement("div");o.className="ov";
  o.querySelector("#ap").onclick=()=>{const g=i=>o.querySelector("#r"+i),a=+g(1).value,b=+g(2).value;S.flt={a1:Math.min(a,b),a2:Math.max(a,b),d:g(3)?+g(3).value:f.d};rb();o.remove();S.top=-1;render()};
  document.body.appendChild(o)}
 const me=()=>S.user.ph[0]?`background:url("${S.user.ph[0]}") center/cover`:"background:linear-gradient(160deg,#4F8CFF,#1B3FA0)";
-function hdr(){const b=$("av"),u=S.user;b.hidden=!u;if(!u)return;b.style.backgroundImage=u.ph[0]?`url("${u.ph[0]}")`:"";b.textContent=u.ph[0]?"":u.n[0];b.onclick=prof}
+function hdr(){const b=$("av"),u=S.user;b.hidden=!u;if(!u)return;b.style.backgroundImage=u.ph[0]?`url("${u.ph[0]}")`:"";b.textContent=u.ph[0]?"":u.n[0];b.onclick=prof;b.style.setProperty("--p",(u.xp||0)%XP.l+"%");b.dataset.l=lv(u)}
 function prof(){const u=S.user,o=document.createElement("div");o.className="ov";
- o.innerHTML=`<div class="mc"><div class="pair"><div class="dot" style="${me()}">${u.ph[0]?"":u.n[0]}</div></div><h1>${u.n}, ${u.a}</h1><p>${{F:"Femme",M:"Homme",X:"Autre"}[u.g]} · cherche ${{F:"des femmes",M:"des hommes",T:"tout le monde"}[u.p]}</p><button class="btn" id="ok2">Fermer</button><br><button class="ghost" id="out">Se déconnecter</button><br><button class="ghost" id="th">Changer le thème</button><br><button class="ghost" id="del">Supprimer mon compte</button><p class="fine" style="color:#fff;opacity:.8"><button class="lk" style="color:#fff" data-l="mentions">Mentions légales</button> · <button class="lk" style="color:#fff" data-l="cgu">CGU</button> · <button class="lk" style="color:#fff" data-l="conf">Confidentialité</button> · <button class="lk" style="color:#fff" data-l="cookies">Cookies</button></p></div>`;
+ o.innerHTML=`<div class="mc"><div class="pair"><div class="dot" style="${me()}">${u.ph[0]?"":u.n[0]}</div></div><h1>${u.n}, ${u.a}</h1><p>${{F:"Femme",M:"Homme",X:"Autre"}[u.g]} · cherche ${{F:"des femmes",M:"des hommes",T:"tout le monde"}[u.p]}</p>${lvb()}<button class="btn" id="ok2">Fermer</button><br><button class="ghost" id="out">Se déconnecter</button><br><button class="ghost" id="th">Changer le thème</button><br><button class="ghost" id="del">Supprimer mon compte</button><p class="fine" style="color:#fff;opacity:.8"><button class="lk" style="color:#fff" data-l="mentions">Mentions légales</button> · <button class="lk" style="color:#fff" data-l="cgu">CGU</button> · <button class="lk" style="color:#fff" data-l="conf">Confidentialité</button> · <button class="lk" style="color:#fff" data-l="cookies">Cookies</button></p></div>`;
  o.querySelector("#ok2").onclick=()=>o.remove();
  o.querySelector("#out").onclick=()=>{sv("s",null);o.remove();S.user=null;hdr();auth()};
  lk(o);o.querySelector("#th").onclick=()=>{const r=document.documentElement,n={"":"light",light:"dark",dark:""}[r.dataset.theme||""];if(n)r.dataset.theme=n;else delete r.dataset.theme;toast("Thème : "+(n||"auto"))};const d=o.querySelector("#del");d.onclick=()=>{if(d.dataset.s){const A=ld("a")||{};delete A[u.k];sv("a",A);sv("s",null);o.remove();S.user=null;hdr();auth();toast("Ton compte et tes données ont été supprimés")}else{d.dataset.s=1;d.textContent="Confirmer la suppression définitive"}};
