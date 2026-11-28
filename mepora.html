@@ -224,6 +224,26 @@ button:active,.rb:active,.btn:active,.mini button:active{transform:scale(.92)}
 @keyframes grow{from{width:0}}
 .big-l{font-size:110px;font-weight:800;line-height:1;color:var(--acc);animation:logo .8s cubic-bezier(.2,.9,.3,1.2) both}
 .ov .mc{max-height:calc(100dvh - 48px);overflow-y:auto}
+.ind{width:calc((100% - 10px)/5)}
+nav button{font-size:13px;white-space:nowrap}
+.rd{position:relative;aspect-ratio:1;max-height:46vh;margin:4px auto 0}
+.rd svg{width:100%;height:100%;overflow:visible}
+.r1{fill:none;stroke:var(--line);stroke-width:.5}
+.swp{fill:rgba(255,210,63,.2)}
+.sw{transform-box:view-box;transform-origin:50% 50%;animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dt{fill:var(--blue);stroke:#fff;stroke-width:.8;cursor:pointer;transform-box:fill-box;transform-origin:center;animation:dtp 2.4s ease-in-out infinite}
+@keyframes dtp{50%{transform:scale(1.3)}}
+.dt.sel{fill:var(--acc);r:4.6px}
+.me2{fill:var(--acc);stroke:#fff;stroke-width:1}
+.rl{position:absolute;right:4%;bottom:6%;font-size:12px;font-weight:600;color:var(--mute)}
+.rg{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;margin:10px 4px}
+.rg input{accent-color:var(--acc);width:100%}
+.tags i.co{background:var(--acc);color:var(--on);border-color:transparent}
+.tags i.pc{background:var(--blue);color:#fff;border-color:transparent}
+.ck2{font-style:normal;color:#7FB0FF;font-size:.65em;margin-left:6px;vertical-align:middle}
+.sheet .ck{flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;font-size:13px}
+.sheet .ck input{width:20px;height:20px;flex:none;margin:0;accent-color:var(--acc)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
 </style></head>
 <body><div class="app">
@@ -256,6 +276,54 @@ const $=id=>document.getElementById(id);
 const bg=p=>`background:linear-gradient(160deg,hsl(${205+p.h%45} 62% 46%),hsl(${220+p.h%35} 55% 14%))`;
 const rm=(arr,id)=>{const i=arr.indexOf(id);if(i>-1)arr.splice(i,1)};
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
+const CFG={Google:"",Apple:"",AppleRedirect:location.origin+location.pathname};
+const IN=["Cuisine","Voyage","Musique","Cinéma","Séries","Lecture","Café","Danse","Photo","Rando","Course","Yoga","Jeux vidéo","Jeux de société","Vélo","Mer","Chiens","Théâtre","Jazz","Pizza","Escalade","Surf","Foot"];
+const VF=new Set([0,3,4,7,9,11]);
+const cp=p=>Math.min(98,40+(S.user&&S.user.int?p.t.filter(t=>S.user.int.includes(t)).length:0)*20);
+const ls=s=>new Promise((r,j)=>{const e=document.createElement("script");e.src=s;e.onload=r;e.onerror=j;document.head.appendChild(e)});
+const jwt=t=>JSON.parse(decodeURIComponent(escape(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/")))));
+const ext=(v,p)=>{const A=ld("a")||{},k=v+":"+p.sub;if(A[k]){sv("s",k);start(A[k].u)}else auth(v,p)};
+async function sso(v){if(!CFG[v]){const A=ld("a")||{};if(A[v]){sv("s",v);start(A[v].u)}else auth(v);return}
+ try{if(v=="Google"){if(!window.google)await ls("https://accounts.google.com/gsi/client");
+   google.accounts.oauth2.initTokenClient({client_id:CFG.Google,scope:"openid email profile",callback:async t=>{const p=await(await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+t.access_token}})).json();ext("Google",{sub:p.sub,n:p.given_name||p.name})}}).requestAccessToken()}
+  else{if(!window.AppleID)await ls("https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js");
+   AppleID.auth.init({clientId:CFG.Apple,scope:"name email",redirectURI:CFG.AppleRedirect,usePopup:true});
+   const r=await AppleID.auth.signIn(),p=jwt(r.authorization.id_token);ext("Apple",{sub:p.sub,n:r.user&&r.user.name?r.user.name.firstName:""})}}
+ catch(_){toast("Connexion "+v+" impossible : vérifie la configuration")}}
+function askLoc(u){if(!navigator.geolocation){u.geo=false;persist();toast("Localisation indisponible sur cet appareil");return}
+ navigator.geolocation.getCurrentPosition(p=>{u.geo=true;u.loc=[+p.coords.latitude.toFixed(2),+p.coords.longitude.toFixed(2)];persist();rb();render();toast("Localisation activée")},()=>{u.geo=false;persist();rb();render();toast("Localisation refusée : filtre de distance désactivé")},{timeout:10000,maximumAge:600000})}
+const FU="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.12/";
+let FA,FM;
+async function fd(full){if(!FA){await ls(FU+"dist/face-api.js");await faceapi.nets.tinyFaceDetector.loadFromUri(FU+"model/");FA=faceapi}
+ if(full&&!FM){await Promise.all([FA.nets.faceLandmark68TinyNet.loadFromUri(FU+"model/"),FA.nets.faceRecognitionNet.loadFromUri(FU+"model/")]);FM=1}return FA}
+const img=d=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=d});
+async function chk(d){try{const n=await fd(),i=await img(d),r=await n.detectAllFaces(i,new n.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.5}));
+ if(!r.length)return{m:"Aucun visage détecté : mets une photo où on voit bien ton visage."};
+ if(r.length>1)return{m:"Plusieurs visages détectés : une seule personne par photo."};
+ if(r[0].box.width/i.width<.18)return{m:"Ton visage est trop petit : rapproche-toi."};
+ return{ok:1}}catch(_){return{ok:1,w:1}}}
+function verify(){const u=S.user,o=document.createElement("div");o.className="ov lg";let st,on=0;
+ o.innerHTML=`<div class="sheet"><h2>Certifier mon profil</h2><p class="fine" style="text-align:left">On prend un selfie avec ta caméra et on le compare à tes photos. Le selfie n’est pas conservé. Ton visage est une donnée biométrique : traitée uniquement avec ton consentement, pour cette vérification.</p><video id="vd" playsinline muted autoplay style="width:100%;max-height:42vh;border-radius:18px;background:#000;object-fit:cover;transform:scaleX(-1)"></video><label class="ck"><input type="checkbox" id="vc"><span>Je consens au traitement de mon visage pour cette vérification.</span></label><p class="err" id="ve"></p><button class="btn wide" id="vg">Ouvrir la caméra</button><button class="tl" id="vx">Annuler</button></div>`;
+ const q=s=>o.querySelector(s),b=q("#vg"),v=q("#vd"),er=t=>{q("#ve").textContent=t},stop=()=>{if(st)st.getTracks().forEach(t=>t.stop())},rs=t=>{er(t);on=0;b.disabled=false;b.textContent="Réessayer"};
+ q("#vx").onclick=()=>{stop();o.remove()};
+ b.onclick=async()=>{if(!on){if(!q("#vc").checked)return er("Coche le consentement pour continuer.");
+   try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"}});v.srcObject=st;on=1;b.textContent="Prendre le selfie";er("")}catch(_){er("Caméra refusée ou indisponible : autorise-la dans les réglages.")}return}
+  b.disabled=true;b.textContent="Analyse…";const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);stop();
+  try{const n=await fd(1),O=new n.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.5}),fs=await n.detectAllFaces(c,O).withFaceLandmarks(true).withFaceDescriptors();
+   if(fs.length!=1)return rs(fs.length?"Plusieurs visages : sois seul·e sur le selfie.":"Aucun visage détecté : réessaie dans un endroit lumineux.");
+   let m=9;for(const d of u.ph){const x=await n.detectSingleFace(await img(d),O).withFaceLandmarks(true).withFaceDescriptor();if(x)m=Math.min(m,n.euclideanDistance(fs[0].descriptor,x.descriptor))}
+   if(m>.55)return rs("Le selfie ne correspond pas à tes photos de profil.");
+   u.vf=1;persist();hdr();o.remove();burst("✔");addXp(50,"Profil certifié")}
+  catch(_){rs("Vérification indisponible pour le moment.")}};
+ document.body.appendChild(o)}
+function radar(m,fr){const u=S.user,R=S.flt.d;
+ if(!u.geo){m.innerHTML=`<div class="empty"><b>Qui est autour de toi ?</b><br>Active ta localisation pour afficher le radar et choisir ton périmètre.<br><button class="btn" id="al">Activer la localisation</button></div>`;$("al").onclick=()=>askLoc(u);return}
+ const ps=P.filter(p=>ok(p)&&!S.mt.includes(p.id)&&!S.sx.has(p.id)),s=ps.find(p=>p.id==S.rs);
+ m.innerHTML=`<div class="rd ${fr?"pop":""}"><svg viewBox="0 0 100 100"><circle class="r1" cx="50" cy="50" r="45"/><circle class="r1" cx="50" cy="50" r="30"/><circle class="r1" cx="50" cy="50" r="15"/><g class="sw"><path class="swp" d="M50 50L50 5A45 45 0 0 1 82 18Z"/></g>${ps.map(p=>{const a=(p.id*137+40)*Math.PI/180,r=D[p.id]/R*42;return `<circle class="dt ${s&&s.id==p.id?"sel":""}" data-i="${p.id}" cx="${(50+r*Math.cos(a)).toFixed(1)}" cy="${(50+r*Math.sin(a)).toFixed(1)}" r="3.6"/>`}).join("")}<circle class="me2" cx="50" cy="50" r="3.6"/></svg><span class="rl">${R} km</span></div><label class="rg"><span>Périmètre : <b id="rv">${R}</b> km · ${ps.length} personne${ps.length>1?"s":""}</span><input id="rr" type="range" min="1" max="100" value="${R}"></label>${s?`<div class="row pop"><div class="dot" style="${bg(s)}">${s.n[0]}</div><div style="flex:1;min-width:0"><b>${s.n}, ${s.a}${VF.has(s.id)?" ✔":""}</b><small class="pv">à ${D[s.id]} km · ${cp(s)} % compatible</small></div><button class="tl" data-p="${s.id}">Passer</button><button class="btn" data-l="${s.id}" style="padding:10px 16px">♥</button></div>`:`<p class="fine">${ps.length?"Touche un point pour voir la personne.":"Personne dans ce périmètre : agrandis-le."}</p>`}`;
+ m.querySelectorAll("[data-i]").forEach(c=>c.onclick=()=>{S.rs=+c.dataset.i;render()});
+ m.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>pass(+b.dataset.p));
+ m.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>like(+b.dataset.l));
+ const rr=$("rr");rr.oninput=()=>{$("rv").textContent=rr.value};rr.onchange=()=>{S.flt.d=+rr.value;S.rs=null;rb();render()}}
 const XP={m:25,t:5,l:100},GIFT="Cadeau mystère";
 const lv=u=>1+Math.floor((u.xp||0)/XP.l);
 const vis=u=>(1+.1*(lv(u)-1)).toFixed(1);
@@ -293,7 +361,7 @@ function big(p,c){return `<div class="${c}" style="${bg(p)};position:absolute;in
 function nav(){
  $("nav").style.display=S.chat!=null?"none":"";
  document.querySelector(".app").classList.toggle("fs",S.tab=="d"&&S.chat==null&&!!S.user&&!!S.deck.length);
- $("ind").style.transform=`translateX(${"dzlm".indexOf(S.tab)*100}%)`;$("nt").innerHTML=[["d","Découvrir"],["z","Salons"],["l","Likes",S.inc.length],["m","Matchs",S.un.size]].map(t=>`<button class="${S.tab==t[0]?"on":""}" data-t="${t[0]}">${t[1]}${t[2]?`<em>${t[2]}</em>`:""}</button>`).join("");
+ $("ind").style.transform=`translateX(${"drzlm".indexOf(S.tab)*100}%)`;$("nt").innerHTML=[["d","Découvrir"],["r","Radar"],["z","Salons"],["l","Likes",S.inc.length],["m","Matchs",S.un.size]].map(t=>`<button class="${S.tab==t[0]?"on":""}" data-t="${t[0]}">${t[1]}${t[2]?`<em>${t[2]}</em>`:""}</button>`).join("");
  $("nt").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.chat=null;render()})}
 function render(){nav();
  const m=$("m"),k=S.tab+S.chat,fr=S.last!==k;
@@ -303,10 +371,11 @@ function render(){nav();
   if(!S.deck.length){m.innerHTML=`<div class="empty"><b>Tu as vu tout le monde pour aujourd’hui.</b><br>Regarde qui t’a liké, c’est gratuit.<br><button class="btn" id="go">Voir mes likes</button><br><button class="sb" id="fl" style="padding:0 20px">Modifier mes filtres</button></div>`;$("go").onclick=()=>{S.tab="l";render()};$("fl").onclick=flt;return}
   const ids=S.deck.slice(0,2).reverse();
   m.innerHTML=`<div class="stack"><button class="fl" id="fl">Filtres</button>${ids.map((id,i)=>{const p=P[id],top=i==ids.length-1;
-   return `<div class="card ${top?(S.top!==id?"rise":""):"back"}" data-id="${id}" style="${bg(p)}"><div class="big">${p.n[0]}</div><div class="stamp y">LIKE</div><div class="stamp n">NON</div><div class="info"><h2>${p.n} <span>${p.a}</span></h2><p>${p.c}${S.user.geo?` · à ${D[p.id]} km`:""} · ${p.b}</p><div class="tags">${p.t.map(x=>`<i>${x}</i>`).join("")}</div></div></div>`}).join("")}</div>
+   return `<div class="card ${top?(S.top!==id?"rise":""):"back"}" data-id="${id}" style="${bg(p)}"><div class="big">${p.n[0]}</div><div class="stamp y">LIKE</div><div class="stamp n">NON</div><div class="info"><h2>${p.n} <span>${p.a}</span>${VF.has(p.id)?'<em class="ck2">✔</em>':""}</h2><p>${p.c}${S.user.geo?` · à ${D[p.id]} km`:""} · ${p.b}</p><div class="tags"><i class="pc">${cp(p)} % compatible</i>${p.t.map(x=>`<i class="${S.user.int&&S.user.int.includes(x)?"co":""}">${x}</i>`).join("")}</div></div></div>`}).join("")}</div>
    <div class="acts"><button class="rb" id="no" aria-label="Passer">✕</button><button class="rb sl" id="sl" aria-label="Super Like">★</button><button class="rb l" id="ye" aria-label="Liker">♥</button></div>`;
   const top=m.querySelector(".card:last-child"),id=+top.dataset.id;drag(top,id);S.top=id;$("fl").onclick=flt;
   $("no").onclick=()=>fling(top,id,0);$("ye").onclick=()=>fling(top,id,1);$("sl").onclick=()=>{S.sup=1;fling(top,id,1)};
+ }else if(S.tab=="r"){radar(m,fr)
  }else if(S.tab=="z"){salons(m,fr)
  }else if(S.tab=="l"){
   m.innerHTML=`<p class="note"><b>Gratuit sur Mépora.</b> Tu vois tout de suite qui t’a liké. Like en retour pour créer un match.</p>`+
@@ -346,11 +415,11 @@ function chat(m){const id=S.chat,p=P[id];
  $("se").onclick=send;$("in").onkeydown=e=>{if(e.key=="Enter")send()};
  $("bk").onclick=()=>{S.chat=null;render()};
  $("rp").onclick=()=>toast("Merci, ton signalement a été transmis à la modération");
- $("bl").onclick=()=>{rm(S.mt,id);delete S.msgs[id];S.un.delete(id);S.chat=null;toast(`${p.n} est bloqué·e`);render()}}const ok=p=>(S.pref=="T"||p.g==S.pref)&&p.a>=S.flt.a1&&p.a<=S.flt.a2&&(!S.user||!S.user.geo||D[p.id]<=S.flt.d);
-const rb=()=>{const f=p=>ok(p)&&!S.sx.has(p.id)&&!S.mt.includes(p.id);S.deck=P.filter(p=>!p.l&&f(p)).map(p=>p.id);S.inc=P.filter(p=>p.l&&f(p)).map(p=>p.id)};
+ $("bl").onclick=()=>{rm(S.mt,id);delete S.msgs[id];S.un.delete(id);S.chat=null;toast(`${p.n} est bloqué·e`);render()}}const ok=p=>(S.pref=="T"||p.g==S.pref)&&p.a>=S.flt.a1&&p.a<=S.flt.a2&&(!S.user||!S.user.geo||D[p.id]<=S.flt.d)&&(!S.flt.v||VF.has(p.id));
+const rb=()=>{const f=p=>ok(p)&&!S.sx.has(p.id)&&!S.mt.includes(p.id);S.deck=P.filter(p=>!p.l&&f(p)).sort((a,b)=>cp(b)-cp(a)).map(p=>p.id);S.inc=P.filter(p=>p.l&&f(p)).map(p=>p.id)};
 const LG={
 cgu:["Conditions d’utilisation",`<h3>1. Objet</h3><p>Mépora est un service gratuit de rencontres entre adultes. Créer un compte vaut acceptation des présentes conditions.</p><h3>2. Accès</h3><p>Réservé aux personnes de 18 ans et plus. Un seul compte par personne, avec des informations exactes et des photos de toi uniquement.</p><h3>3. Règles de conduite</h3><p>Sont interdits : harcèlement, propos haineux ou discriminatoires, contenus sexuels explicites ou violents, usurpation d’identité, arnaques, démarchage commercial, photos de tiers ou de mineurs. Tu peux signaler ou bloquer toute personne depuis une conversation.</p><h3>4. Modération</h3><p>Mépora peut suspendre ou supprimer un compte en cas de manquement, en t’informant des raisons lorsque c’est possible.</p><h3>5. Tes contenus</h3><p>Tu gardes tes droits sur tes photos et textes. Tu accordes à Mépora une licence limitée pour les afficher aux autres membres, tant que ton compte existe.</p><h3>6. Sécurité</h3><p>Ne partage ni argent ni informations sensibles, et donne un premier rendez-vous dans un lieu public. Mépora ne vérifie pas l’identité des membres et ne garantit pas leur comportement.</p><h3>7. Responsabilité</h3><p>Le service est fourni « en l’état ». Mépora n’est pas responsable des échanges ou rencontres entre membres, dans les limites permises par la loi.</p><h3>8. Suppression</h3><p>Tu peux supprimer ton compte à tout moment depuis ton profil.</p><h3>9. Droit applicable</h3><p>Droit français. Médiateur de la consommation : [À COMPLÉTER].</p>`],
-conf:["Politique de confidentialité",`<h3>Responsable du traitement</h3><p>[NOM / RAISON SOCIALE], [ADRESSE]. Contact données personnelles : [E-MAIL].</p><h3>Données collectées</h3><p>Prénom, âge, genre, préférences de rencontre, photos, messages, likes et matchs, e-mail (compte e-mail), position approximative (si tu l’autorises).</p><h3>Données sensibles</h3><p>Tes préférences de rencontre peuvent révéler ton orientation sexuelle. Elles ne sont traitées qu’avec ton consentement explicite (art. 9 RGPD), uniquement pour te proposer des profils, et ne sont jamais vendues. Tu peux retirer ton consentement en supprimant ton compte.</p><h3>Finalités et bases légales</h3><p>Fournir le service (contrat) ; modérer et sécuriser (intérêt légitime) ; personnaliser avec tes préférences et ta localisation (consentement).</p><h3>Photos, galerie et appareil photo</h3><p>Mépora n’accède à ta galerie ou à ton appareil photo que lorsque tu ajoutes une photo, avec ton accord et celui de ton appareil. Aucune autre photo n’est lue.</p><h3>Durée de conservation</h3><p>Tant que ton compte est actif, puis suppression sous 30 jours, sauf obligation légale.</p><h3>Destinataires</h3><p>Les autres membres voient ton profil. Nos prestataires techniques (hébergement) agissent sur instruction. Transferts hors UE : [À PRÉCISER].</p><h3>Tes droits</h3><p>Accès, rectification, effacement, limitation, opposition, portabilité, retrait du consentement : [E-MAIL]. Tu peux aussi saisir la CNIL (cnil.fr).</p>`],
+conf:["Politique de confidentialité",`<h3>Responsable du traitement</h3><p>[NOM / RAISON SOCIALE], [ADRESSE]. Contact données personnelles : [E-MAIL].</p><h3>Données collectées</h3><p>Prénom, âge, genre, préférences de rencontre, loisirs, photos, messages, likes et matchs, e-mail (compte e-mail), position géographique arrondie à environ 1 km, utilisée uniquement pour calculer des distances (si tu l’autorises).</p><h3>Vérification du profil (données biométriques)</h3><p>Si tu demandes la certification, ton visage est comparé à tes photos de profil, uniquement avec ton consentement explicite, donné séparément. Le selfie n’est pas conservé. Tu peux retirer ton consentement à tout moment en supprimant ton compte.</p><h3>Données sensibles</h3><p>Tes préférences de rencontre peuvent révéler ton orientation sexuelle. Elles ne sont traitées qu’avec ton consentement explicite (art. 9 RGPD), uniquement pour te proposer des profils, et ne sont jamais vendues. Tu peux retirer ton consentement en supprimant ton compte.</p><h3>Finalités et bases légales</h3><p>Fournir le service (contrat) ; modérer et sécuriser (intérêt légitime) ; personnaliser avec tes préférences et ta localisation (consentement).</p><h3>Photos, galerie et appareil photo</h3><p>Mépora n’accède à ta galerie ou à ton appareil photo que lorsque tu ajoutes une photo, avec ton accord et celui de ton appareil. Aucune autre photo n’est lue.</p><h3>Durée de conservation</h3><p>Tant que ton compte est actif, puis suppression sous 30 jours, sauf obligation légale.</p><h3>Destinataires</h3><p>Les autres membres voient ton profil. Nos prestataires techniques (hébergement) agissent sur instruction. Transferts hors UE : [À PRÉCISER].</p><h3>Tes droits</h3><p>Accès, rectification, effacement, limitation, opposition, portabilité, retrait du consentement : [E-MAIL]. Tu peux aussi saisir la CNIL (cnil.fr).</p>`],
 mentions:["Mentions légales",`<h3>Éditeur</h3><p>Mépora est édité par [NOM / RAISON SOCIALE], [FORME JURIDIQUE], [ADRESSE], SIREN [N°]. Directeur de la publication : [NOM]. Contact : [E-MAIL].</p><h3>Hébergeur</h3><p>[NOM DE L’HÉBERGEUR], [ADRESSE].</p><h3>Propriété intellectuelle</h3><p>La marque, le logo et le site Mépora sont protégés. Toute reproduction sans accord écrit est interdite.</p><h3>Signaler un contenu illicite</h3><p>[E-MAIL DE SIGNALEMENT].</p>`],
 cookies:["Cookies",`<p>Mépora n’utilise aucun cookie publicitaire ni outil de mesure d’audience. Seul un stockage technique strictement nécessaire au fonctionnement peut être utilisé : il ne demande pas de consentement. Si cela change, un bandeau te demandera ton accord avant tout dépôt.</p>`]};
 const lk=a=>a.querySelectorAll("[data-l]").forEach(x=>x.onclick=()=>legal(x.dataset.l));
@@ -358,18 +427,18 @@ function legal(k){const o=document.createElement("div");o.className="ov lg";
  o.innerHTML=`<div class="sheet"><h2>${LG[k][0]}</h2><div class="lt">${LG[k][1]}</div><p class="fine">Dernière mise à jour : 26 novembre 2026</p><button class="btn wide" id="lc">Fermer</button></div>`;
  o.querySelector("#lc").onclick=()=>o.remove();document.body.appendChild(o)}
 function flt(){const f=S.flt,o=document.createElement("div");o.className="ov";
- o.innerHTML=`<div class="sheet"><h2>Filtres</h2><label>Âge minimum : <span><b id="v1">${f.a1}</b> ans</span><input id="r1" type="range" min="18" max="99" value="${f.a1}"></label><label>Âge maximum : <span><b id="v2">${f.a2}</b> ans</span><input id="r2" type="range" min="18" max="99" value="${f.a2}"></label>${S.user.geo?`<label>Distance maximale : <span><b id="v3">${f.d}</b> km</span><input id="r3" type="range" min="1" max="100" value="${f.d}"></label>`:`<p class="fine">Filtre de distance désactivé : tu n’as pas autorisé la localisation.</p>`}<button class="btn wide" id="ap">Appliquer</button></div>`;
+ o.innerHTML=`<div class="sheet"><h2>Filtres</h2><label>Âge minimum : <span><b id="v1">${f.a1}</b> ans</span><input id="r1" type="range" min="18" max="99" value="${f.a1}"></label><label>Âge maximum : <span><b id="v2">${f.a2}</b> ans</span><input id="r2" type="range" min="18" max="99" value="${f.a2}"></label>${S.user.geo?`<label>Distance maximale : <span><b id="v3">${f.d}</b> km</span><input id="r3" type="range" min="1" max="100" value="${f.d}"></label>`:`<p class="fine">Filtre de distance désactivé : tu n’as pas autorisé la localisation.</p>`}<label class="ck"><input type="checkbox" id="rv2" ${f.v?"checked":""}><span>Profils certifiés ✔ uniquement</span></label><button class="btn wide" id="ap">Appliquer</button></div>`;
  [1,2,3].forEach(i=>{const r=o.querySelector("#r"+i);if(r)r.oninput=()=>o.querySelector("#v"+i).textContent=r.value});
  o.onclick=e=>{if(e.target===o)o.remove()};
- o.querySelector("#ap").onclick=()=>{const g=i=>o.querySelector("#r"+i),a=+g(1).value,b=+g(2).value;S.flt={a1:Math.min(a,b),a2:Math.max(a,b),d:g(3)?+g(3).value:f.d};rb();o.remove();S.top=-1;render()};
+ o.querySelector("#ap").onclick=()=>{const g=i=>o.querySelector("#r"+i),a=+g(1).value,b=+g(2).value;S.flt={a1:Math.min(a,b),a2:Math.max(a,b),d:g(3)?+g(3).value:f.d,v:o.querySelector("#rv2").checked};rb();o.remove();S.top=-1;render()};
  document.body.appendChild(o)}
 const me=()=>S.user.ph[0]?`background:url("${S.user.ph[0]}") center/cover`:"background:linear-gradient(160deg,#4F8CFF,#1B3FA0)";
 function hdr(){const b=$("av"),u=S.user;b.hidden=!u;if(!u)return;b.style.backgroundImage=u.ph[0]?`url("${u.ph[0]}")`:"";b.textContent=u.ph[0]?"":u.n[0];b.onclick=prof;b.style.setProperty("--p",(u.xp||0)%XP.l+"%");b.dataset.l=lv(u)}
 function prof(){const u=S.user,o=document.createElement("div");o.className="ov";
- o.innerHTML=`<div class="mc"><div class="pair"><div class="dot" style="${me()}">${u.ph[0]?"":u.n[0]}</div></div><h1>${u.n}, ${u.a}</h1><p>${{F:"Femme",M:"Homme",X:"Autre"}[u.g]} · cherche ${{F:"des femmes",M:"des hommes",T:"tout le monde"}[u.p]}</p>${lvb()}<button class="btn" id="ok2">Fermer</button><br><button class="ghost" id="out">Se déconnecter</button><br><button class="ghost" id="th">Changer le thème</button><br><button class="ghost" id="del">Supprimer mon compte</button><p class="fine" style="color:#fff;opacity:.8"><button class="lk" style="color:#fff" data-l="mentions">Mentions légales</button> · <button class="lk" style="color:#fff" data-l="cgu">CGU</button> · <button class="lk" style="color:#fff" data-l="conf">Confidentialité</button> · <button class="lk" style="color:#fff" data-l="cookies">Cookies</button></p></div>`;
+ o.innerHTML=`<div class="mc"><div class="pair"><div class="dot" style="${me()}">${u.ph[0]?"":u.n[0]}</div></div><h1>${u.n}, ${u.a}</h1><p>${{F:"Femme",M:"Homme",X:"Autre"}[u.g]} · cherche ${{F:"des femmes",M:"des hommes",T:"tout le monde"}[u.p]}</p>${lvb()}${u.vf?"<p>✔ Profil certifié</p>":'<button class="btn" id="vf">Certifier mon profil ✔</button><br>'}<button class="btn" id="ok2">Fermer</button><br><button class="ghost" id="out">Se déconnecter</button><br><button class="ghost" id="gl">Localisation : ${u.geo?"activée":"désactivée"}</button><br><button class="ghost" id="th">Changer le thème</button><br><button class="ghost" id="del">Supprimer mon compte</button><p class="fine" style="color:#fff;opacity:.8"><button class="lk" style="color:#fff" data-l="mentions">Mentions légales</button> · <button class="lk" style="color:#fff" data-l="cgu">CGU</button> · <button class="lk" style="color:#fff" data-l="conf">Confidentialité</button> · <button class="lk" style="color:#fff" data-l="cookies">Cookies</button></p></div>`;
  o.querySelector("#ok2").onclick=()=>o.remove();
  o.querySelector("#out").onclick=()=>{sv("s",null);o.remove();S.user=null;hdr();auth()};
- lk(o);o.querySelector("#th").onclick=()=>{const r=document.documentElement,n={"":"light",light:"dark",dark:""}[r.dataset.theme||""];if(n)r.dataset.theme=n;else delete r.dataset.theme;toast("Thème : "+(n||"auto"))};const d=o.querySelector("#del");d.onclick=()=>{if(d.dataset.s){const A=ld("a")||{};delete A[u.k];sv("a",A);sv("s",null);o.remove();S.user=null;hdr();auth();toast("Ton compte et tes données ont été supprimés")}else{d.dataset.s=1;d.textContent="Confirmer la suppression définitive"}};
+ lk(o);{const vb=o.querySelector("#vf");if(vb)vb.onclick=()=>{o.remove();verify()}}o.querySelector("#gl").onclick=()=>{o.remove();if(u.geo){u.geo=false;persist();rb();render();toast("Localisation désactivée")}else askLoc(u)};o.querySelector("#th").onclick=()=>{const r=document.documentElement,n={"":"light",light:"dark",dark:""}[r.dataset.theme||""];if(n)r.dataset.theme=n;else delete r.dataset.theme;toast("Thème : "+(n||"auto"))};const d=o.querySelector("#del");d.onclick=()=>{if(d.dataset.s){const A=ld("a")||{};delete A[u.k];sv("a",A);sv("s",null);o.remove();S.user=null;hdr();auth();toast("Ton compte et tes données ont été supprimés")}else{d.dataset.s=1;d.textContent="Confirmer la suppression définitive"}};
  document.body.appendChild(o)}
 function start(u){Object.assign(S,{user:u,pref:u.p,mt:[],msgs:{},un:new Set(),sx:new Set(),room:null,chat:null,tab:"d",top:-1,last:""});
  rb();
@@ -386,16 +455,17 @@ function login(){const a=$("au");a.scrollTop=0;
   if(!A[k]||!A[k].h)return er("Aucun compte avec cet e-mail sur cet appareil.");
   if(A[k].h!==await hs(k+":"+$("pw").value))return er("Mot de passe incorrect.");
   sv("s",k);start(A[k].u)}}
-function auth(via){const a=$("au");a.hidden=false;a.scrollTop=0;
+function auth(via,pf){const a=$("au");a.hidden=false;a.scrollTop=0;
  if(!via){a.innerHTML=`<div class="aw"><div class="logo">Mépora</div><div class="slogan">MEET • CONNECT • LOVE</div><p class="lead">Rencontre quelqu’un, simplement. 100 % gratuit.</p><button class="sb" data-v="Google">Continuer avec Google</button><button class="sb" data-v="Apple">Continuer avec Apple</button><button class="btn wide" data-v="e-mail">Créer un compte avec mon e-mail</button><button class="sb" data-v="login">J’ai déjà un compte</button><p class="fine">Connexion simulée dans ce prototype : les vraies connexions Google et Apple demanderont un serveur.</p><p class="fine"><button class="lk" data-l="mentions">Mentions légales</button> · <button class="lk" data-l="cgu">CGU</button> · <button class="lk" data-l="conf">Confidentialité</button> · <button class="lk" data-l="cookies">Cookies</button></p></div>`;
-  a.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=b.dataset.v,A=ld("a")||{};if(v=="login")return login();if(v!="e-mail"&&A[v]){sv("s",v);start(A[v].u)}else auth(v)});lk(a);return}
- const em=via=="e-mail",f={g:"",p:"",ph:[]};
- a.innerHTML=`<div class="aw"><div class="ch"><button class="bk" id="ab" aria-label="Retour">‹</button></div><h2>Crée ton profil</h2>${em?"":`<p class="fine" style="text-align:left">Connecté avec ${via} (simulation).</p>`}${em?`<label>E-mail<input id="em" type="email" autocomplete="email"></label><label>Mot de passe<input id="pw" type="password" autocomplete="new-password"></label>`:""}<label>Prénom<input id="fn" value="${em?"":"Alex"}"></label><label>Âge<input id="ag" type="number" inputmode="numeric" min="18" max="99"></label><div class="lb">Je suis<div class="chips" data-k="g">${[["F","Une femme"],["M","Un homme"],["X","Autre"]].map(c=>`<button data-v="${c[0]}">${c[1]}</button>`).join("")}</div></div><div class="lb">Je veux rencontrer<div class="chips" data-k="p">${[["F","Des femmes"],["M","Des hommes"],["T","Tout le monde"]].map(c=>`<button data-v="${c[0]}">${c[1]}</button>`).join("")}</div></div><div class="lb">Tes photos (1 à 4)<div class="ph" id="ph"></div></div><input id="fi" type="file" accept="image/*" multiple hidden><p class="err" id="er"></p><button class="btn wide" id="go2">Créer mon profil</button><label class="ck"><input type="checkbox" id="c1"><span>J’ai 18 ans ou plus et j’accepte les <button type="button" class="lk" data-l="cgu">conditions d’utilisation</button> et la <button type="button" class="lk" data-l="conf">politique de confidentialité</button>.</span></label><label class="ck"><input type="checkbox" id="c2"><span>Je consens explicitement au traitement de mes préférences de rencontre, qui sont des données sensibles (art. 9 RGPD).</span></label><label class="ck"><input type="checkbox" id="c3"><span>J’autorise Mépora à accéder à ma galerie ou à mon appareil photo uniquement quand j’ajoute une photo, et à l’afficher aux autres membres. Mon téléphone me demandera aussi son accord.</span></label><label class="ck"><input type="checkbox" id="c4"><span>(Facultatif) J’autorise l’utilisation de ma position approximative pour afficher les distances et filtrer par distance.</span></label><p class="fine">Tu peux supprimer ton compte et tes données à tout moment depuis ton profil. <button type="button" class="lk" data-l="mentions">Mentions légales</button> · <button type="button" class="lk" data-l="cookies">Cookies</button></p></div>`;
- a.querySelectorAll(".chips").forEach(c=>c.querySelectorAll("button").forEach(b=>b.onclick=()=>{c.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");f[c.dataset.k]=b.dataset.v}));
+  a.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const v=b.dataset.v;if(v=="login")return login();if(v=="e-mail")return auth(v);sso(v)});lk(a);return}
+ const em=via=="e-mail",f={g:"",p:"",ph:[],int:[]};
+ a.innerHTML=`<div class="aw"><div class="ch"><button class="bk" id="ab" aria-label="Retour">‹</button></div><h2>Crée ton profil</h2>${em?"":`<p class="fine" style="text-align:left">Connecté avec ${via}${pf?"":" (simulation)"}.</p>`}${em?`<label>E-mail<input id="em" type="email" autocomplete="email"></label><label>Mot de passe<input id="pw" type="password" autocomplete="new-password"></label>`:""}<label>Prénom<input id="fn" value="${em?"":(pf?pf.n||"":"Alex")}"></label><label>Âge<input id="ag" type="number" inputmode="numeric" min="18" max="99"></label><div class="lb">Je suis<div class="chips" data-k="g">${[["F","Une femme"],["M","Un homme"],["X","Autre"]].map(c=>`<button data-v="${c[0]}">${c[1]}</button>`).join("")}</div></div><div class="lb">Je veux rencontrer<div class="chips" data-k="p">${[["F","Des femmes"],["M","Des hommes"],["T","Tout le monde"]].map(c=>`<button data-v="${c[0]}">${c[1]}</button>`).join("")}</div></div><div class="lb">Tes loisirs (3 à 8)<div class="chips" id="ints">${IN.map(x=>`<button type="button" data-t="${x}">${x}</button>`).join("")}</div></div><div class="lb">Tes photos de visage (1 à 4)<div class="ph" id="ph"></div></div><p class="fine" style="text-align:left">Seules les photos où ton visage est bien visible, seul(e), sont acceptées.</p><input id="fi" type="file" accept="image/*" multiple hidden><p class="err" id="er"></p><button class="btn wide" id="go2">Créer mon profil</button><label class="ck"><input type="checkbox" id="c1"><span>J’ai 18 ans ou plus et j’accepte les <button type="button" class="lk" data-l="cgu">conditions d’utilisation</button> et la <button type="button" class="lk" data-l="conf">politique de confidentialité</button>.</span></label><label class="ck"><input type="checkbox" id="c2"><span>Je consens explicitement au traitement de mes préférences de rencontre, qui sont des données sensibles (art. 9 RGPD).</span></label><label class="ck"><input type="checkbox" id="c3"><span>J’autorise Mépora à accéder à ma galerie ou à mon appareil photo uniquement quand j’ajoute une photo, et à l’afficher aux autres membres. Mon téléphone me demandera aussi son accord.</span></label><label class="ck"><input type="checkbox" id="c4"><span>(Facultatif) J’autorise l’utilisation de ma position approximative pour afficher les distances et filtrer par distance.</span></label><p class="fine">Tu peux supprimer ton compte et tes données à tout moment depuis ton profil. <button type="button" class="lk" data-l="mentions">Mentions légales</button> · <button type="button" class="lk" data-l="cookies">Cookies</button></p></div>`;
+ a.querySelectorAll(".chips[data-k]").forEach(c=>c.querySelectorAll("button").forEach(b=>b.onclick=()=>{c.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");f[c.dataset.k]=b.dataset.v}));
+ $("ints").querySelectorAll("button").forEach(b=>b.onclick=()=>{const t=b.dataset.t,i=f.int.indexOf(t);if(i>-1){f.int.splice(i,1);b.classList.remove("on")}else if(f.int.length<8){f.int.push(t);b.classList.add("on")}else toast("8 loisirs maximum")});
  const rph=()=>{$("ph").innerHTML=f.ph.map((u,i)=>`<button data-r="${i}" style="background-image:url('${u}')" aria-label="Retirer la photo"></button>`).join("")+(f.ph.length<4?`<button id="ad" aria-label="Ajouter une photo">+</button>`:"");
   $("ph").querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{f.ph.splice(+b.dataset.r,1);rph()});
   const ad=$("ad");if(ad)ad.onclick=()=>{if(!$("c3").checked)return er("Coche d’abord l’autorisation galerie / appareil photo plus bas.");$("fi").click()}};
- $("fi").onchange=async e=>{const fs=[...e.target.files].slice(0,4-f.ph.length);e.target.value="";for(const x of fs){const d=await cmp(x);if(d)f.ph.push(d)}rph()};rph();
+ $("fi").onchange=async e=>{const fs=[...e.target.files].slice(0,4-f.ph.length);e.target.value="";for(const x of fs){const d=await cmp(x);if(!d)continue;toast("Analyse de la photo…");const r=await chk(d);if(!r.ok){er(r.m);continue}if(r.w&&!S.nd){S.nd=1;toast("Contrôle automatique indisponible : ta photo sera vérifiée par la modération")}f.ph.push(d);er("")}rph()};rph();
  const er=t=>{$("er").textContent=t};
  $("ab").onclick=()=>auth();lk(a);
  $("go2").onclick=async()=>{const n=$("fn").value.trim(),ag=+$("ag").value;
@@ -407,17 +477,18 @@ function auth(via){const a=$("au");a.hidden=false;a.scrollTop=0;
   if(ag>99)return er("Entre un âge valide.");
   if(!f.g)return er("Choisis qui tu es.");
   if(!f.p)return er("Choisis qui tu veux rencontrer.");
-  if(!f.ph.length)return er("Ajoute au moins une photo.");
+  if(f.int.length<3)return er("Choisis au moins 3 loisirs.");if(!f.ph.length)return er("Ajoute au moins une photo de ton visage.");
   if(!$("c1").checked)return er("Accepte les conditions d’utilisation et la politique de confidentialité.");
   if(!$("c2").checked)return er("Ton consentement sur les préférences de rencontre est nécessaire.");
   if(!$("c3").checked)return er("Autorise l’accès à tes photos pour continuer.");
-  const k=em?$("em").value.trim().toLowerCase():via,A=ld("a")||{};
+  const k=em?$("em").value.trim().toLowerCase():(pf?via+":"+pf.sub:via),A=ld("a")||{};
   if(em&&A[k])return er("Un compte existe déjà avec cet e-mail. Connecte-toi.");
-  const u={n,a:ag,g:f.g,p:f.p,ph:f.ph,via,geo:$("c4").checked,k};
+  const u={n,a:ag,g:f.g,p:f.p,ph:f.ph,via,geo:$("c4").checked,int:f.int,k};
   A[k]={h:em?await hs(k+":"+$("pw").value):"",u};
   if(sv("a",A))sv("s",k);else{delete A[k];toast("Compte non enregistré sur cet appareil (stockage plein ou bloqué)")}
-  start(u)}}
+  start(u);if(u.geo)askLoc(u)}}
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("button,.row,.room"))return;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}const r=document.createElement("i");r.className="rp";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),650)});
+{if(CFG.Google)ls("https://accounts.google.com/gsi/client").catch(()=>{});if(CFG.Apple)ls("https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js").catch(()=>{})}
 {const s=ld("s"),A=ld("a")||{};if(s&&A[s])start(A[s].u);else auth()}
 setTimeout(()=>$("sp").remove(),3000);
 </script></body></html>
