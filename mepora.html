@@ -188,6 +188,28 @@ button:active,.rb:active,.btn:active,.mini button:active{transform:scale(.92)}
 @keyframes pop{from{opacity:0;transform:scale(.9) translateY(14px);filter:blur(4px)}}
 .in{animation:slide .45s cubic-bezier(.2,.8,.3,1)}
 .bar input:focus,.aw input:focus{outline:2px solid var(--blue);outline-offset:2px}
+.app.fs main{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:440px;padding:0;z-index:0}
+.app.fs header{position:fixed;top:0;left:0;right:0;margin:0 auto;max-width:440px;z-index:4;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 28px;background:linear-gradient(rgba(5,8,16,.55),transparent)}
+.app.fs .logo{color:#fff}
+.app.fs .slogan{color:rgba(255,255,255,.75)}
+.app.fs nav{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:14px;right:14px;margin:0 auto;max-width:412px;z-index:4}
+.app.fs .stack{position:absolute;inset:0}
+.app.fs .card{border-radius:0}
+.app.fs .card .big{font-size:40vh;top:14%}
+.app.fs .card .info{bottom:calc(env(safe-area-inset-bottom,0px) + 168px)}
+.app.fs .acts{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);padding:0;z-index:3;align-items:center}
+.app.fs .fl{top:calc(env(safe-area-inset-top,0px) + 62px)}
+.app.fs .stamp{top:calc(env(safe-area-inset-top,0px) + 90px)}
+.rb.sl{color:var(--blue);width:54px;height:54px;font-size:22px}
+.rp{position:fixed;width:14px;height:14px;margin:-7px;border-radius:50%;background:rgba(255,255,255,.5);pointer-events:none;z-index:99;animation:rp .6s ease-out forwards}
+@keyframes rp{to{transform:scale(9);opacity:0}}
+.hh{position:fixed;left:50%;top:42%;margin:-60px;font-size:120px;line-height:1;color:var(--acc);pointer-events:none;z-index:50;text-shadow:0 8px 40px rgba(255,201,60,.6);animation:hh .85s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes hh{0%{transform:scale(0);opacity:0}35%{transform:scale(1.15);opacity:1}100%{transform:scale(1.5) translateY(-60px);opacity:0}}
+.toast{animation:ti .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes ti{from{opacity:0;transform:translate(-50%,-16px) scale(.9)}}
+.chips button.on{animation:cb .4s cubic-bezier(.3,1.7,.5,1)}
+@keyframes cb{0%{transform:scale(.9)}60%{transform:scale(1.08)}}
+.ph button{animation:pop .35s cubic-bezier(.3,1.5,.5,1) both}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}}
 </style></head>
 <body><div class="app">
@@ -220,10 +242,11 @@ const $=id=>document.getElementById(id);
 const bg=p=>`background:linear-gradient(160deg,hsl(${205+p.h%45} 62% 46%),hsl(${220+p.h%35} 55% 14%))`;
 const rm=(arr,id)=>{const i=arr.indexOf(id);if(i>-1)arr.splice(i,1)};
 function toast(t){const e=document.createElement("div");e.className="toast";e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)}
-function like(id){const p=P[id];S.sx.add(id);
+function burst(c){const e=document.createElement("i");e.className="hh";e.textContent=c;if(c=="★")e.style.color="var(--blue)";document.body.appendChild(e);setTimeout(()=>e.remove(),900)}
+function like(id){const p=P[id],q=S.sup?.92:.6,sp=S.sup;S.sup=0;burst(sp?"★":"♥");S.sx.add(id);
  if(p.l){rm(S.inc,id);match(id)}
- else{rm(S.deck,id);toast(`${p.n} voit ton like dans sa liste`);
-  setTimeout(()=>{if(Math.random()<.6){toast(`${p.n} t’a liké aussi !`);match(id)}},2600)}
+ else{rm(S.deck,id);toast(sp?`Super Like envoyé à ${p.n} ★`:`${p.n} voit ton like dans sa liste`);
+  setTimeout(()=>{if(Math.random()<q){toast(`${p.n} t’a liké aussi !`);match(id)}},2600)}
  render()}
 function pass(id){S.sx.add(id);rm(S.deck,id);rm(S.inc,id);render()}
 function match(id){if(!S.user||S.mt.includes(id))return;S.mt.unshift(id);const p=P[id];
@@ -241,6 +264,7 @@ function drag(el,id){let x0=0,dx=0,on=0;const y=el.querySelector(".y"),n=el.quer
 function big(p,c){return `<div class="${c}" style="${bg(p)};position:absolute;inset:0"></div>`}
 function nav(){
  $("nav").style.display=S.chat!=null?"none":"";
+ document.querySelector(".app").classList.toggle("fs",S.tab=="d"&&S.chat==null&&!!S.user&&!!S.deck.length);
  $("ind").style.transform=`translateX(${"dzlm".indexOf(S.tab)*100}%)`;$("nt").innerHTML=[["d","Découvrir"],["z","Salons"],["l","Likes",S.inc.length],["m","Matchs",S.un.size]].map(t=>`<button class="${S.tab==t[0]?"on":""}" data-t="${t[0]}">${t[1]}${t[2]?`<em>${t[2]}</em>`:""}</button>`).join("");
  $("nt").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.chat=null;render()})}
 function render(){nav();
@@ -252,9 +276,9 @@ function render(){nav();
   const ids=S.deck.slice(0,2).reverse();
   m.innerHTML=`<div class="stack"><button class="fl" id="fl">Filtres</button>${ids.map((id,i)=>{const p=P[id],top=i==ids.length-1;
    return `<div class="card ${top?(S.top!==id?"rise":""):"back"}" data-id="${id}" style="${bg(p)}"><div class="big">${p.n[0]}</div><div class="stamp y">LIKE</div><div class="stamp n">NON</div><div class="info"><h2>${p.n} <span>${p.a}</span></h2><p>${p.c}${S.user.geo?` · à ${D[p.id]} km`:""} · ${p.b}</p><div class="tags">${p.t.map(x=>`<i>${x}</i>`).join("")}</div></div></div>`}).join("")}</div>
-   <div class="acts"><button class="rb" id="no" aria-label="Passer">✕</button><button class="rb l" id="ye" aria-label="Liker">♥</button></div>`;
+   <div class="acts"><button class="rb" id="no" aria-label="Passer">✕</button><button class="rb sl" id="sl" aria-label="Super Like">★</button><button class="rb l" id="ye" aria-label="Liker">♥</button></div>`;
   const top=m.querySelector(".card:last-child"),id=+top.dataset.id;drag(top,id);S.top=id;$("fl").onclick=flt;
-  $("no").onclick=()=>fling(top,id,0);$("ye").onclick=()=>fling(top,id,1);
+  $("no").onclick=()=>fling(top,id,0);$("ye").onclick=()=>fling(top,id,1);$("sl").onclick=()=>{S.sup=1;fling(top,id,1)};
  }else if(S.tab=="z"){salons(m,fr)
  }else if(S.tab=="l"){
   m.innerHTML=`<p class="note"><b>Gratuit sur Mépora.</b> Tu vois tout de suite qui t’a liké. Like en retour pour créer un match.</p>`+
@@ -365,7 +389,7 @@ function auth(via){const a=$("au");a.hidden=false;a.scrollTop=0;
   A[k]={h:em?await hs(k+":"+$("pw").value):"",u};
   if(sv("a",A))sv("s",k);else{delete A[k];toast("Compte non enregistré sur cet appareil (stockage plein ou bloqué)")}
   start(u)}}
-document.addEventListener("pointerdown",e=>{if(e.target.closest("button"))try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}});
+document.addEventListener("pointerdown",e=>{if(!e.target.closest("button,.row,.room"))return;try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}const r=document.createElement("i");r.className="rp";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";document.body.appendChild(r);setTimeout(()=>r.remove(),650)});
 {const s=ld("s"),A=ld("a")||{};if(s&&A[s])start(A[s].u);else auth()}
 setTimeout(()=>$("sp").remove(),3000);
 </script></body></html>
